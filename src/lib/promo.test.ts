@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { applyPromoCode, normalizePromoCode, promoErrorIfInvalid } from "@/lib/promo";
 
 describe("promo codes", () => {
-  it("normalises codes so DXBMBFRI and dxbmbfri are the same", () => {
-    expect(normalizePromoCode("  dxbmbfri ")).toBe("DXBMBFRI");
+  it("normalises codes so MBDXBFRI and mbdxbfri are the same", () => {
+    expect(normalizePromoCode("  mbdxbfri ")).toBe("MBDXBFRI");
   });
 
-  it("sets Friday Skybridge Terrace to $200 with DXBMBFRI", () => {
+  it("sets Friday Skybridge Terrace to $200 with MBDXBFRI", () => {
     const result = applyPromoCode({
-      code: "dxbmbfri",
+      code: "mbdxbfri",
       slug: "skybridge-terrace",
       day: "Friday",
       unitPrice: 495,
@@ -18,7 +18,7 @@ describe("promo codes", () => {
     expect(result).toMatchObject({
       ok: true,
       applied: true,
-      code: "DXBMBFRI",
+      code: "MBDXBFRI",
       unitPrice: 200,
       savings: 295,
     });
@@ -35,10 +35,10 @@ describe("promo codes", () => {
     expect(result).toMatchObject({ ok: true, applied: true, code: "BMDFRI", unitPrice: 200 });
   });
 
-  it("takes 15% off Skybridge, Marsa Box and Velocity Terrace with DXBMB15", () => {
+  it("takes 15% off Skybridge, Marsa Box and Velocity Terrace with MBDXB15", () => {
     expect(
       applyPromoCode({
-        code: "DXBMB15",
+        code: "MBDXB15",
         slug: "skybridge-terrace",
         day: "Sunday",
         unitPrice: 3500,
@@ -49,7 +49,7 @@ describe("promo codes", () => {
       unitPrice: 2975,
     });
     expect(
-      applyPromoCode({ code: "DXBMB15", slug: "marsa-box", day: "3-day weekend", unitPrice: 2000 }),
+      applyPromoCode({ code: "MBDXB15", slug: "marsa-box", day: "3-day weekend", unitPrice: 2000 }),
     ).toMatchObject({
       ok: true,
       applied: true,
@@ -57,7 +57,7 @@ describe("promo codes", () => {
     });
     expect(
       applyPromoCode({
-        code: "DXBMB15",
+        code: "MBDXB15",
         slug: "velocity-terrace",
         day: "Saturday",
         unitPrice: 495,
@@ -72,7 +72,7 @@ describe("promo codes", () => {
   it("does not stack a Friday $200 code with 15% off", () => {
     expect(
       applyPromoCode({
-        code: "DXBMBFRI DXBMB15",
+        code: "MBDXBFRI MBDXB15",
         slug: "skybridge-terrace",
         day: "Friday",
         unitPrice: 495,
@@ -80,40 +80,40 @@ describe("promo codes", () => {
     ).toMatchObject({ ok: false });
     expect(
       applyPromoCode({
-        code: "DXBMBFRI+DXBMB15",
+        code: "MBDXBFRI+MBDXB15",
         slug: "skybridge-terrace",
         day: "Friday",
         unitPrice: 495,
       }),
     ).toMatchObject({ ok: false });
     const friday = applyPromoCode({
-      code: "DXBMBFRI",
+      code: "MBDXBFRI",
       slug: "skybridge-terrace",
       day: "Friday",
       unitPrice: 495,
     });
     const fifteen = applyPromoCode({
-      code: "DXBMB15",
+      code: "MBDXB15",
       slug: "skybridge-terrace",
       day: "Friday",
       unitPrice: 495,
     });
     expect(friday.ok && friday.applied && friday.unitPrice).toBe(200);
     expect(fifteen.ok && fifteen.applied && fifteen.unitPrice).toBe(420.75);
-    expect(promoErrorIfInvalid("DXBMB15", "skybridge-terrace", "Friday")).toBeNull();
+    expect(promoErrorIfInvalid("MBDXB15", "skybridge-terrace", "Friday")).toBeNull();
   });
 
   it("rejects Friday-only codes on the wrong day or package", () => {
     expect(
       applyPromoCode({
-        code: "DXBMBFRI",
+        code: "MBDXBFRI",
         slug: "skybridge-terrace",
         day: "Saturday",
         unitPrice: 495,
       }),
     ).toMatchObject({
       ok: false,
-      message: "DXBMBFRI is only valid on Friday Skybridge Terrace.",
+      message: "MBDXBFRI is only valid on Friday Skybridge Terrace.",
     });
     expect(
       applyPromoCode({ code: "BMDFRI", slug: "velocity-terrace", day: "Friday", unitPrice: 495 }),
@@ -123,17 +123,17 @@ describe("promo codes", () => {
     });
   });
 
-  it("rejects DXBMB15 on packages outside the three lounges", () => {
+  it("rejects MBDXB15 on packages outside the three lounges", () => {
     expect(
       applyPromoCode({
-        code: "DXBMB15",
+        code: "MBDXB15",
         slug: "west-grandstand",
         day: "3-day weekend",
         unitPrice: 900,
       }),
     ).toMatchObject({
       ok: false,
-      message: "DXBMB15 is valid on Skybridge Terrace, Marsa Box and Velocity Terrace.",
+      message: "MBDXB15 is valid on Skybridge Terrace, Marsa Box and Velocity Terrace.",
     });
   });
 

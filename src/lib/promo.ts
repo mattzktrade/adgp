@@ -44,14 +44,14 @@ type PercentPromo = {
 type PromoRule = FixedPromo | PercentPromo;
 
 const PROMOS: Record<string, PromoRule> = {
-  DXBMBFRI: {
+  MBDXBFRI: {
     kind: "fixed",
-    code: "DXBMBFRI",
+    code: "MBDXBFRI",
     amount: 200,
     slug: "skybridge-terrace",
     day: "Friday",
     label: "Friday Skybridge Terrace at $200",
-    error: "DXBMBFRI is only valid on Friday Skybridge Terrace.",
+    error: "MBDXBFRI is only valid on Friday Skybridge Terrace.",
   },
   BMDFRI: {
     kind: "fixed",
@@ -62,13 +62,13 @@ const PROMOS: Record<string, PromoRule> = {
     label: "Friday Marsa Box at $200",
     error: "BMDFRI is only valid on Friday Marsa Box.",
   },
-  DXBMB15: {
+  MBDXB15: {
     kind: "percent",
-    code: "DXBMB15",
+    code: "MBDXB15",
     percent: 15,
     slugs: PERCENT_OFF_SLUGS,
     label: "15% off",
-    error: "DXBMB15 is valid on Skybridge Terrace, Marsa Box and Velocity Terrace.",
+    error: "MBDXB15 is valid on Skybridge Terrace, Marsa Box and Velocity Terrace.",
   },
 };
 
