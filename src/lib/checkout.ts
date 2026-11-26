@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { loadPackageOverlay } from "@/lib/crm-catalog";
 import { crmAdgpFetch, isCheckoutReady, isCrmCatalogConfigured, type CrmHold, type CrmOrderLookup } from "@/lib/crm-client";
 import { dayOptionsFor, getPackage } from "@/lib/packages";
+import { applyPromoCode, promoErrorIfInvalid, type PromoQuote } from "@/lib/promo";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
 import { fulfillCheckoutSession } from "@/lib/stripe-webhook";
@@ -32,6 +34,7 @@ const checkoutInput = z.object({
   email: z.string().trim().email().max(180),
   phone: z.string().trim().min(8).max(40),
   guests: z.number().int().min(1).max(200),
+  promoCode: z.string().trim().max(40).optional(),
 });
 
 function stripeSecret(): string {
@@ -50,12 +53,15 @@ async function createStripeSession(input: {
   email: string;
   phone: string;
   guests: number;
+  paidUnitPrice: number;
+  promoCode?: string | null;
 }): Promise<{ ok: true; url: string; sessionId: string } | { ok: false; message: string }> {
   const secret = stripeSecret();
   if (!secret) return { ok: false, message: "Checkout is not configured yet." };
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(secret);
   const expiresAt = Math.max(Math.floor(Date.now() / 1000) + 30 * 60, Math.floor(Date.parse(input.hold.expiresAt) / 1000) || 0);
+  const promoNote = input.promoCode ? `${input.promoCode} applied` : null;
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     success_url: `${SITE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -69,10 +75,10 @@ async function createStripeSession(input: {
         quantity: input.guests,
         price_data: {
           currency: input.hold.currency.toLowerCase(),
-          unit_amount: Math.round(input.hold.unitPrice * 100),
+          unit_amount: Math.round(input.paidUnitPrice * 100),
           product_data: {
             name: `${input.hold.packageName} — Abu Dhabi GP 2026`,
-            description: input.day,
+            description: [input.day, promoNote].filter(Boolean).join(" · "),
           },
         },
       },
@@ -84,6 +90,8 @@ async function createStripeSession(input: {
       day: input.day,
       guests: String(input.guests),
       unitPrice: String(input.hold.unitPrice),
+      paidUnitPrice: String(input.paidUnitPrice),
+      promoCode: input.promoCode || "",
       currency: input.hold.currency,
       fullName: input.fullName,
       phone: input.phone,
@@ -110,12 +118,46 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     if (!dayOptionsFor(pkg.slug).includes(data.day)) {
       return { ok: false as const, message: "Choose one of the available days." };
     }
+    const promoReject = promoErrorIfInvalid(data.promoCode, pkg.slug, data.day);
+    if (promoReject) return { ok: false as const, message: promoReject };
+
+    let quote: PromoQuote = {
+      ok: true,
+      applied: false,
+      code: null,
+      label: null,
+      listUnitPrice: 0,
+      unitPrice: 0,
+      savings: 0,
+    };
+    try {
+      const overlay = await loadPackageOverlay(data.slug, { live: true });
+      const listed = overlay.days.find((item) => item.day === data.day && item.buyable && item.unitPrice > 0);
+      if (listed) {
+        const priced = applyPromoCode({
+          code: data.promoCode,
+          slug: pkg.slug,
+          day: data.day,
+          unitPrice: listed.unitPrice,
+          currency: listed.currency,
+        });
+        if (!priced.ok) return { ok: false as const, message: priced.message };
+        quote = priced;
+      }
+    } catch (error) {
+      console.error("[checkout] promo catalog failed", error);
+    }
 
     let holdResponse: Response;
     try {
       holdResponse = await crmAdgpFetch("/holds", {
         method: "POST",
-        body: JSON.stringify({ slug: data.slug, day: data.day, guests: data.guests }),
+        body: JSON.stringify({
+          slug: data.slug,
+          day: data.day,
+          guests: data.guests,
+          ...(quote.applied ? { unitPrice: quote.unitPrice, promoCode: quote.code } : {}),
+        }),
       });
     } catch (error) {
       console.error("[checkout] hold failed", error);
@@ -133,6 +175,25 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     const hold = holdBody.hold;
     if (!hold?.holdId) return { ok: false as const, message: "We couldn't reserve those seats just now." };
 
+    if (!quote.applied && data.promoCode) {
+      const priced = applyPromoCode({
+        code: data.promoCode,
+        slug: pkg.slug,
+        day: data.day,
+        unitPrice: hold.unitPrice,
+        currency: hold.currency,
+      });
+      if (!priced.ok) {
+        await crmAdgpFetch("/holds/release", {
+          method: "POST",
+          body: JSON.stringify({ holdId: hold.holdId }),
+        }).catch(() => undefined);
+        return { ok: false as const, message: priced.message };
+      }
+      quote = priced;
+    }
+    const paidUnitPrice = quote.applied ? Math.min(quote.unitPrice, hold.unitPrice) : hold.unitPrice;
+
     try {
       const session = await createStripeSession({
         hold,
@@ -142,6 +203,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         email: data.email.trim().toLowerCase(),
         phone: data.phone.trim(),
         guests: data.guests,
+        paidUnitPrice,
+        promoCode: quote.code,
       });
       if (!session.ok) {
         await crmAdgpFetch("/holds/release", {
@@ -221,7 +284,12 @@ export const confirmPaidCheckout = createServerFn({ method: "POST" })
         if (lookup.ok) {
           const body = (await lookup.json()) as CrmOrderLookup;
           if (!body.pending && body.orderReference) {
-            return { ok: true as const, ...publicOrder(body), pending: false as const };
+            return {
+              ok: true as const,
+              ...publicOrder(body),
+              pending: false as const,
+              ...(session.amount_total != null ? { totalAmount: session.amount_total / 100 } : {}),
+            };
           }
         }
       } catch (error) {
@@ -235,7 +303,7 @@ export const confirmPaidCheckout = createServerFn({ method: "POST" })
         dealReference: fulfilled.dealReference,
         packageName: fulfilled.packageName,
         guests: fulfilled.guests,
-        totalAmount: fulfilled.totalAmount,
+        totalAmount: session.amount_total != null ? session.amount_total / 100 : fulfilled.totalAmount,
         currency: fulfilled.currency,
       };
     } catch (error) {

@@ -32,10 +32,17 @@ export function availabilityLabel(sellable: number, buyable: boolean): string {
 }
 
 export function formatMoney(amount: number, currency = "USD"): string {
+  const cents = Math.round(amount * 100);
+  const fractionDigits = cents % 100 === 0 ? 0 : 2;
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    }).format(cents / 100);
   } catch {
-    return `${currency} ${Math.round(amount)}`;
+    return fractionDigits === 0 ? `${currency} ${Math.round(amount)}` : `${currency} ${(cents / 100).toFixed(2)}`;
   }
 }
 

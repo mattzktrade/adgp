@@ -35,6 +35,7 @@ describe("catalog overlay", () => {
     expect(availabilityLabel(4, true)).toBe("Only 4 left");
     expect(availabilityLabel(0, false)).toBe("Sold out");
     expect(formatMoney(495, "USD")).toContain("495");
+    expect(formatMoney(420.75, "USD")).toContain("420.75");
   });
 
   it("does not invent a from-price when every day is contact-only", () => {

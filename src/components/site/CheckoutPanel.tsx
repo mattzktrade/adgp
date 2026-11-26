@@ -7,6 +7,7 @@ import { trackBeginCheckout, trackGenerateLead } from "@/lib/analytics";
 import { createCheckoutSession } from "@/lib/checkout";
 import { availabilityLabel, formatMoney, type PackageOverlay } from "@/lib/crm-catalog";
 import { dayOptionsFor, type Pkg } from "@/lib/packages";
+import { applyPromoCode, normalizePromoCode, type PromoQuote } from "@/lib/promo";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_HREF, CONTACT_WHATSAPP_LABEL, PATHS } from "@/lib/site";
 import { submitAvailabilityRequest } from "@/lib/submit-enquiry";
 
@@ -31,21 +32,30 @@ export function CheckoutPanel({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<PromoQuote | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
 
   useEffect(() => {
     setDay(dayOptionsFor(pkg.slug)[0]!);
     setSent(false);
     setError(null);
+    setPromoInput("");
+    setPromo(null);
+    setPromoError(null);
   }, [pkg.slug]);
 
   const selected = useMemo(() => overlay.days.find((item) => item.day === day) ?? null, [overlay.days, day]);
   const guestCount = Number(guests);
   const canBuy = checkoutEnabled && Boolean(selected?.buyable) && pkg.slug !== "paddock-club";
   const soldOut = Boolean(selected && !selected.buyable && selected.reason === "sold_out");
-  const unitPrice = selected?.buyable ? selected.unitPrice : overlay.fromPrice;
+  const listUnitPrice = selected?.buyable ? selected.unitPrice : overlay.fromPrice;
   const currency = selected?.currency || overlay.currency;
   const validGuests = Number.isInteger(guestCount) && guestCount > 0;
-  const total = selected?.buyable && validGuests ? selected.unitPrice * guestCount : null;
+  const chargedUnitPrice = promo?.applied ? promo.unitPrice : listUnitPrice;
+  const listTotal = selected?.buyable && validGuests && listUnitPrice ? listUnitPrice * guestCount : null;
+  const total = selected?.buyable && validGuests && chargedUnitPrice ? chargedUnitPrice * guestCount : null;
+  const unitPrice = chargedUnitPrice;
   const stockLimit = canBuy && selected ? Math.max(1, Math.min(200, selected.sellable)) : null;
   const maxGuests = stockLimit ?? 200;
   const [limitHit, setLimitHit] = useState(false);
@@ -55,6 +65,62 @@ export function CheckoutPanel({
     if (stockLimit !== null && Number(guests) > stockLimit) setGuests(String(stockLimit));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stockLimit]);
+
+  useEffect(() => {
+    if (!promo?.code) return;
+    if (!selected?.buyable || !selected.unitPrice) {
+      setPromo(null);
+      setPromoError("This code is not valid for the selected day.");
+      return;
+    }
+    const result = applyPromoCode({
+      code: promo.code,
+      slug: pkg.slug,
+      day,
+      unitPrice: selected.unitPrice,
+      currency: selected.currency,
+    });
+    if (!result.ok) {
+      setPromo(null);
+      setPromoError(result.message);
+      return;
+    }
+    setPromo(result.applied ? result : null);
+    setPromoError(null);
+  }, [day, pkg.slug, promo?.code, selected?.buyable, selected?.unitPrice, selected?.currency]);
+
+  const applyTypedPromo = () => {
+    if (!selected?.buyable || !selected.unitPrice) {
+      setPromo(null);
+      setPromoError("Choose an available day before applying a code.");
+      return false;
+    }
+    const result = applyPromoCode({
+      code: promoInput,
+      slug: pkg.slug,
+      day,
+      unitPrice: selected.unitPrice,
+      currency: selected.currency,
+    });
+    if (!result.ok) {
+      setPromo(null);
+      setPromoError(result.message);
+      return false;
+    }
+    setPromo(result.applied ? result : null);
+    setPromoError(result.applied ? null : "Enter a discount code.");
+    if (result.applied) {
+      setPromoInput(result.code || promoInput);
+      setError(null);
+    }
+    return result.ok;
+  };
+
+  const clearPromo = () => {
+    setPromo(null);
+    setPromoInput("");
+    setPromoError(null);
+  };
 
   const changeGuests = (next: number) => {
     if (stockLimit !== null && next > stockLimit) {
@@ -95,7 +161,31 @@ export function CheckoutPanel({
               setError(null);
               try {
                 if (canBuy) {
-                  trackBeginCheckout({ packageName: pkg.name, day, guests: guestCount, value: total ?? 0 });
+                  const typedCode = normalizePromoCode(promoInput);
+                  let checkoutPromo = promo;
+                  if (typedCode && typedCode !== promo?.code) {
+                    const next = applyPromoCode({
+                      code: typedCode,
+                      slug: pkg.slug,
+                      day,
+                      unitPrice: selected?.unitPrice || 0,
+                      currency,
+                    });
+                    if (!next.ok) {
+                      setPromo(null);
+                      setPromoError(next.message);
+                      setError(next.message);
+                      return;
+                    }
+                    checkoutPromo = next.applied ? next : null;
+                    setPromo(checkoutPromo);
+                    setPromoError(null);
+                  }
+                  const payTotal =
+                    selected?.buyable && validGuests
+                      ? (checkoutPromo?.applied ? checkoutPromo.unitPrice : selected.unitPrice) * guestCount
+                      : (total ?? 0);
+                  trackBeginCheckout({ packageName: pkg.name, day, guests: guestCount, value: payTotal });
                   const result = await createCheckoutSession({
                     data: {
                       slug: pkg.slug,
@@ -104,6 +194,7 @@ export function CheckoutPanel({
                       email,
                       phone,
                       guests: guestCount,
+                      promoCode: checkoutPromo?.code || typedCode || undefined,
                     },
                   });
                   if (!result.ok) {
@@ -144,9 +235,13 @@ export function CheckoutPanel({
             <div className="display mt-2 text-3xl">{pkg.name}</div>
             {unitPrice ? (
               <div className="mt-5">
+                {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (
+                  <div className="text-lg text-muted-foreground line-through">{formatMoney(listUnitPrice, currency)}</div>
+                ) : null}
                 <div className="font-display text-5xl leading-none">{formatMoney(unitPrice, currency)}</div>
                 <div className="mt-2 text-sm text-muted-foreground">
                   {canBuy ? `Per guest · ${day}` : "From, per guest"}
+                  {promo?.applied ? ` · ${promo.code}` : ""}
                 </div>
               </div>
             ) : (
@@ -245,6 +340,55 @@ export function CheckoutPanel({
                     </div>
                   </div>
                 ) : null}
+                {canBuy ? (
+                  <div className="pt-2">
+                    {promo?.applied ? (
+                      <div className="flex items-start justify-between gap-4 border border-primary/60 bg-primary/10 p-3">
+                        <div>
+                          <div className="font-display text-lg leading-none">{promo.code}</div>
+                          <p className="mt-1 text-sm text-muted-foreground">{promo.label}</p>
+                        </div>
+                        <button type="button" disabled={pending} onClick={clearPromo} className="text-sm underline underline-offset-4">
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <div className="flex items-end gap-3">
+                          <input
+                            name="promoCode"
+                            autoComplete="off"
+                            spellCheck={false}
+                            placeholder="Discount code"
+                            value={promoInput}
+                            disabled={pending}
+                            onChange={(e) => {
+                              setPromoInput(e.target.value);
+                              if (promoError) setPromoError(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                applyTypedPromo();
+                              }
+                            }}
+                            className={field}
+                          />
+                          <button
+                            type="button"
+                            disabled={pending || !promoInput.trim()}
+                            onClick={applyTypedPromo}
+                            className="shrink-0 border border-input px-4 py-3 text-xs uppercase tracking-[0.16em] disabled:opacity-40"
+                          >
+                            Apply
+                          </button>
+                        </div>
+                        <p className="mt-2 text-xs text-muted-foreground">One code per booking.</p>
+                      </div>
+                    )}
+                    {promoError ? <p className="mt-2 text-sm text-primary">{promoError}</p> : null}
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
@@ -254,11 +398,21 @@ export function CheckoutPanel({
                   <span className="text-muted-foreground">
                     {guestCount} guest{guestCount === 1 ? "" : "s"} · {day}
                   </span>
-                  <span>{formatMoney(unitPrice || 0, currency)} each</span>
+                  <span className="text-right">
+                    {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (
+                      <span className="mr-2 text-muted-foreground line-through">{formatMoney(listUnitPrice, currency)}</span>
+                    ) : null}
+                    {formatMoney(unitPrice || 0, currency)} each
+                  </span>
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-4 border-t border-border pt-3">
                   <span className="eyebrow text-muted-foreground">Total to pay</span>
-                  <span className="font-display text-3xl leading-none">{formatMoney(total, currency)}</span>
+                  <span className="text-right">
+                    {promo?.applied && listTotal && listTotal !== total ? (
+                      <span className="mr-2 text-lg text-muted-foreground line-through">{formatMoney(listTotal, currency)}</span>
+                    ) : null}
+                    <span className="font-display text-3xl leading-none">{formatMoney(total, currency)}</span>
+                  </span>
                 </div>
               </div>
             ) : null}
