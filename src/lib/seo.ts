@@ -137,7 +137,7 @@ export function faqJsonLd(faqs: FaqItem[]) {
       name: faq.q,
       acceptedAnswer: {
         "@type": "Answer",
-        text: faq.a,
+        text: faq.link ? `${faq.a} ${faq.link.label}: ${faq.link.href}` : faq.a,
       },
     })),
   };

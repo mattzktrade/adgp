@@ -31,10 +31,12 @@ describe("catalog content for search", () => {
   });
 
   it("does not clone the shared FAQ onto package pages", () => {
-    const shared = new Set(SHARED_FAQS.map((faq) => faq.q));
+    const shared = new Map(SHARED_FAQS.map((faq) => [faq.q, faq.a]));
     for (const pkg of PACKAGES) {
+      const questions = pkg.faqs.map((faq) => faq.q);
+      expect(new Set(questions).size).toBe(questions.length);
       for (const faq of pkg.faqs) {
-        expect(shared.has(faq.q)).toBe(false);
+        expect(shared.get(faq.q)).not.toBe(faq.a);
       }
     }
   });

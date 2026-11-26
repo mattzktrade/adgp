@@ -12,6 +12,10 @@ export const TIERS: Record<Tier, { label: string; short: string }> = {
 export type FaqItem = {
   q: string;
   a: string;
+  /** Optional section label, shown as a heading in grouped FAQ lists. */
+  group?: string;
+  /** Optional extra link rendered under the answer (maps, apps, etc.). */
+  link?: { label: string; href: string };
 };
 
 export type Pkg = {
@@ -107,24 +111,69 @@ export const PACKAGES: Pkg[] = [
     ],
     faqs: [
       {
-        q: "What do you see from Skybridge Terrace?",
-        a: "The cars run directly beneath the glass lounge and terrace through Turns 11, 12, 13 and 14. Yas Marina and the W Abu Dhabi sit on the other side of the span.",
+        group: "Your visit",
+        q: "When is Skybridge Terrace open?",
+        a: "Friday 4 to Sunday 6 December 2026, 12pm–8pm daily.",
       },
       {
-        q: "Can I book Skybridge for a single day?",
-        a: "Yes. Skybridge Terrace is sold as Friday, Saturday, Sunday or the full 3-day weekend of 4–6 December 2026.",
+        group: "Your visit",
+        q: "Where is Skybridge Terrace?",
+        a: "At the W Abu Dhabi – Yas Island, overlooking Yas Marina Circuit.",
       },
       {
-        q: "Is Skybridge an official F1 venue or a ZK lounge?",
-        a: "It is a ZK-hosted signature lounge at W Abu Dhabi, sold by ZK Sports as an official Yas Marina onseller. It is not the F1® Paddock Club™.",
+        group: "Your visit",
+        q: "Where do I go on arrival?",
+        a: "Head to the Skybridge Terrace hostess desk in the W Hotel lobby. Our team will welcome you and escort you to the venue.",
       },
       {
-        q: "Who is Skybridge Terrace for?",
-        a: "Private groups, couples and companies who want a distinctive hosted room rather than a grandstand seat. Typical bookings are tables through to a full takeover.",
+        group: "Tickets & entry",
+        q: "How do I use my Skybridge ticket?",
+        a: "Your Skybridge ticket is a QR code. Save it to your digital wallet, download it as a PDF or print a copy.",
       },
       {
-        q: "How do I book Skybridge?",
-        a: "Choose Friday, Saturday, Sunday or the 3-day weekend, enter the guest count and pay securely on this page. If you have a question first, email samantha@zk-sports.com or WhatsApp us.",
+        group: "Tickets & entry",
+        q: "How do I collect my credential?",
+        a: "Present your Skybridge QR code at the W Hotel hostess desk to collect your physical credential and lanyard. No ticket, no entry.",
+      },
+      {
+        group: "Tickets & entry",
+        q: "Do I need photo ID?",
+        a: "Yes. Please bring photo ID matching the name registered to your ticket.",
+      },
+      {
+        group: "Tickets & entry",
+        q: "Are concert tickets the same as my Skybridge ticket?",
+        a: "No. Concert tickets are issued separately through the Abu Dhabi GP App for eligible ticket days.",
+      },
+      {
+        group: "Hospitality & dress",
+        q: "What is included?",
+        a: "Premium open bar and gourmet dining, trackside terrace and bridge viewing platforms, live DJs and roaming entertainers, plus F1 simulators, games and activations.",
+      },
+      {
+        group: "Hospitality & dress",
+        q: "Is there a dress code?",
+        a: "Yes – smart casual. Comfortable footwear is recommended.",
+      },
+      {
+        group: "Getting there & parking",
+        q: "Where can I park?",
+        a: "Complimentary parking is available at Yas Mall, with free shuttle transfers to and from the circuit. Parking at the W Hotel is limited.",
+      },
+      {
+        group: "Getting there & parking",
+        q: "Can I be dropped off?",
+        a: "Yes. Drop-off is available outside the W Hotel lobby.",
+      },
+      {
+        group: "After-race concerts",
+        q: "Who is performing?",
+        a: "Fri 4 Dec: Jennifer Lopez & Alex Warren\nSat 5 Dec: Imagine Dragons\nSun 6 Dec: The Chainsmokers & The Script",
+      },
+      {
+        group: "After-race concerts",
+        q: "What time do concerts start?",
+        a: "Concert gates open at 6pm; main acts are expected around 9pm.\nAccess is subject to ticket eligibility.",
       },
     ],
     image: media("/gallery/skybridge-181.jpg"),
@@ -253,24 +302,73 @@ export const PACKAGES: Pkg[] = [
     ],
     faqs: [
       {
-        q: "What do you see from Velocity Terrace?",
-        a: "A wide view of Turns 8, 9, 10 and 11 at Yas Marina — the same marina sector as Marsa Box, from an open terrace rather than a covered box.",
+        group: "Your visit",
+        q: "When is Velocity Terrace open?",
+        a: "Friday 4 to Sunday 6 December 2026, 12pm–8pm daily.",
       },
       {
-        q: "Is there an age limit at Velocity Terrace?",
-        a: "Yes. Guests are 16 and over.",
+        group: "Your visit",
+        q: "Where is Velocity Terrace?",
+        a: "At Ishtar Restaurant in Yas Marina, with trackside marina terrace views.",
       },
       {
-        q: "Can I book Velocity for Friday only?",
-        a: "Yes. Friday, Saturday, Sunday or the full 3-day weekend. Concert access is included on the days you book.",
+        group: "Your visit",
+        q: "What time should I arrive?",
+        a: "We recommend arriving before 1pm due to race-day traffic.",
       },
       {
-        q: "How is Velocity Terrace different from Marsa Box?",
-        a: "Both look at Turns 8–11 and both are hosted by ZK. Marsa Box is a covered lounge above the F2 garages. Velocity is an open terrace with a stronger sundowner feel. We will recommend one once we know your group size and date.",
+        group: "Tickets & entry",
+        q: "How do I use my Velocity ticket?",
+        a: "Save your digital ticket to your phone wallet, download it as a PDF or print a copy.",
       },
       {
-        q: "Does the ticket include Yasalam concerts?",
-        a: "Yes — after-race concerts on the days you book, subject to the official 2026 programme.",
+        group: "Tickets & entry",
+        q: "How do I collect my credential?",
+        a: "Present your ticket on arrival to receive your Velocity lanyard.",
+      },
+      {
+        group: "Tickets & entry",
+        q: "Do I need photo ID?",
+        a: "Yes. Check-in requires your ticket and photo ID matching the guest list.",
+      },
+      {
+        group: "Tickets & entry",
+        q: "Are concert tickets the same as my Velocity ticket?",
+        a: "No. Concert tickets are available separately in the Abu Dhabi GP App. Your race ticket alone is not sufficient for concert entry.",
+      },
+      {
+        group: "Hospitality & dress",
+        q: "What is included?",
+        a: "Gourmet dining, free-flowing champagne, beer, wine, cocktails and premium spirits, trackside marina terrace viewing, live DJs and entertainment.",
+      },
+      {
+        group: "Hospitality & dress",
+        q: "Is there a dress code?",
+        a: "Yes – smart casual. No flip-flops or beachwear.",
+      },
+      {
+        group: "Getting there & drop-off",
+        q: "Where should I be dropped off?",
+        a: "Use the designated Velocity Terrace taxi drop-off point at the roundabout near the South Grandstand entrance.",
+      },
+      {
+        group: "Getting there & drop-off",
+        q: "How do I reach the venue?",
+        a: "Walk approximately 5 minutes, following Velocity signage or onsite staff instructions.",
+        link: {
+          label: "View drop-off on Google Maps",
+          href: "https://www.google.com/maps/search/?api=1&query=South+Grandstand+Yas+Marina+Circuit",
+        },
+      },
+      {
+        group: "After-race concerts",
+        q: "Who is performing?",
+        a: "Fri 4 Dec: Jennifer Lopez & Alex Warren\nSat 5 Dec: Imagine Dragons\nSun 6 Dec: The Chainsmokers & The Script",
+      },
+      {
+        group: "After-race concerts",
+        q: "Is concert entry guaranteed?",
+        a: "General admission is first come, first served and subject to venue capacity.",
       },
     ],
     image: media("/gallery/velocity-161.jpg"),

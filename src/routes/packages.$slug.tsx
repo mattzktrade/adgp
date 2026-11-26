@@ -221,7 +221,9 @@ function PackagePage() {
             <Eyebrow>Good to know</Eyebrow>
             <h2 className="display mt-5 text-[clamp(1.85rem,4vw,3.75rem)]">Questions about {p.name}</h2>
             <p className="mt-4 text-muted-foreground">
-              Ticket delivery, groups, hotels and dress code sit on the{" "}
+              {p.faqs.some((faq) => faq.group)
+                ? "Arrival, tickets, dress and concerts for this venue are below. Hotels and group bookings sit on the "
+                : "Ticket delivery, groups, hotels and dress code sit on the "}
               <Link to={PATHS.faq} className="text-foreground underline-offset-4 hover:underline">
                 FAQ
               </Link>
