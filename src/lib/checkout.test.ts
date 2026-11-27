@@ -13,6 +13,11 @@ describe("checkout promo wiring", () => {
     expect(checkout).toContain("paidUnitPrice");
     expect(checkout).toContain("applyPromoCode");
     expect(checkout).toContain("unitPrice: quote.unitPrice");
+    expect(checkout).toContain('currency: "aed"');
+    expect(checkout).toContain("stripeAedUnitAmount");
+    expect(checkout).toContain("promoPercent");
+    expect(checkout).toContain("listUsd");
+    expect(checkout).toContain("currency: input.hold.currency");
     expect(checkout).not.toContain("allow_promotion_codes");
     expect(panel).toContain("Discount code");
     expect(panel).toContain("One code per booking.");

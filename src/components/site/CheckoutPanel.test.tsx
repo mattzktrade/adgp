@@ -29,6 +29,8 @@ const overlay: PackageOverlay = {
       name: "Weekend Skybridge",
       currency: "USD",
       unitPrice: 5500,
+      sourceUnitPrice: 5500,
+      sourceCurrency: "USD",
       sellable: 8,
       buyable: true,
       reason: null,
@@ -39,6 +41,8 @@ const overlay: PackageOverlay = {
       name: "Friday Skybridge",
       currency: "USD",
       unitPrice: 495,
+      sourceUnitPrice: 495,
+      sourceCurrency: "USD",
       sellable: 12,
       buyable: true,
       reason: null,
@@ -58,6 +62,8 @@ const marsaOverlay: PackageOverlay = {
       name: "Friday Marsa Box",
       currency: "USD",
       unitPrice: 450,
+      sourceUnitPrice: 450,
+      sourceCurrency: "USD",
       sellable: 10,
       buyable: true,
       reason: null,
@@ -68,6 +74,8 @@ const marsaOverlay: PackageOverlay = {
       name: "Saturday Marsa Box",
       currency: "USD",
       unitPrice: 800,
+      sourceUnitPrice: 800,
+      sourceCurrency: "USD",
       sellable: 10,
       buyable: true,
       reason: null,
@@ -84,8 +92,8 @@ describe("CheckoutPanel promo codes", () => {
       target: { value: "MBDXBFRI" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText("Friday Skybridge Terrace at $175")).toBeInTheDocument();
-    expect(screen.getAllByText(/\$175/).length).toBeGreaterThan(0);
+    expect(await screen.findByText(/Friday Skybridge Terrace at AED/)).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), {
@@ -93,7 +101,7 @@ describe("CheckoutPanel promo codes", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("15% off")).toBeInTheDocument();
-    expect(screen.getAllByText("$420.75").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/1,551\.25/).length).toBeGreaterThan(0);
   });
 
   it("applies BMFRI on Friday Marsa Box and BM15 on Saturday only", async () => {
@@ -102,12 +110,12 @@ describe("CheckoutPanel promo codes", () => {
     fireEvent.click(screen.getByRole("button", { name: /Friday/i }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "BMFRI" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText("Friday Marsa Box at $175")).toBeInTheDocument();
+    expect(await screen.findByText(/Friday Marsa Box at AED/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "BM15" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("15% off Saturday and Sunday Marsa Box")).toBeInTheDocument();
-    expect(screen.getAllByText("$680").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2,507\.50/).length).toBeGreaterThan(0);
   });
 });

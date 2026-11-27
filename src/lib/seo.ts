@@ -108,7 +108,7 @@ export function eventJsonLd() {
       "@type": "AggregateOffer",
       url: absoluteUrl(PATHS.packages),
       availability: "https://schema.org/LimitedAvailability",
-      priceCurrency: "USD",
+      priceCurrency: "AED",
       description: "Live prices and availability for official and ZK-hosted hospitality.",
       offerCount: PACKAGES.length,
     },
@@ -162,7 +162,7 @@ export function productJsonLd(pkg: Pkg, overlay?: PackageOverlay) {
         : overlay && !overlay.anyBuyable
           ? "https://schema.org/OutOfStock"
           : "https://schema.org/LimitedAvailability",
-      priceCurrency: buyable?.currency || "USD",
+      priceCurrency: buyable?.currency || "AED",
       ...(buyable
         ? { price: buyable.unitPrice }
         : { description: pkg.slug === "paddock-club" ? "Contact us for availability." : "Sold out or contact us for this package." }),

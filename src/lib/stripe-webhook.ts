@@ -19,14 +19,19 @@ export function isAdgpSession(session: Pick<Stripe.Checkout.Session, "metadata">
 
 function metadata(session: Stripe.Checkout.Session) {
   const meta = session.metadata ?? {};
+  const guests = Number(meta.guests ?? 0);
+  const unitPrice = Number(meta.unitPrice ?? 0);
+  const paidUnitPrice = Number(meta.paidUnitPrice ?? meta.unitPrice ?? 0);
   return {
     holdId: meta.holdId ?? "",
     packageId: meta.packageId ?? "",
     slug: meta.slug ?? "",
     day: meta.day ?? "",
-    guests: Number(meta.guests ?? 0),
-    unitPrice: Number(meta.unitPrice ?? 0),
-    currency: (meta.currency || session.currency || "usd").toUpperCase(),
+    guests,
+    unitPrice,
+    paidUnitPrice,
+    // CRM holds and orders stay USD even when Stripe presentment is AED.
+    currency: (meta.currency || "usd").toUpperCase(),
     fullName: meta.fullName || session.customer_details?.name || "",
     email: session.customer_details?.email || session.customer_email || "",
     phone: meta.phone || session.customer_details?.phone || "",
@@ -117,7 +122,7 @@ export async function refundAndAlert(input: {
       stripeSessionId: input.session.id,
       packageName: input.session.line_items?.data?.[0]?.description || meta.slug,
       guests: meta.guests,
-      totalAmount: (input.session.amount_total ?? 0) / 100,
+      totalAmount: meta.paidUnitPrice > 0 && meta.guests > 0 ? meta.paidUnitPrice * meta.guests : (input.session.amount_total ?? 0) / 100,
       currency: meta.currency,
       clientName: meta.fullName,
       clientEmail: meta.email,

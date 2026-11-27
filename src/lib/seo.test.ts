@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { presentmentOverlay } from "@/lib/crm-catalog";
+import { usdToAed } from "@/lib/money";
 import { PACKAGES } from "@/lib/packages";
 import { BRAND, CONTACT_EMAIL, CONTACT_WHATSAPP_HREF, CONTACT_WHATSAPP_LABEL, SITE_URL, absoluteUrl, packagePath } from "@/lib/site";
 import { buildSitemapXml, inlineJson, pageHead, plainMeta, productJsonLd, sitemapEntries } from "@/lib/seo";
@@ -69,25 +71,31 @@ describe("SEO helpers", () => {
     const skybridge = PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace");
     const paddock = PACKAGES.find((pkg) => pkg.slug === "paddock-club");
     expect(skybridge && paddock).toBeTruthy();
-    const priced = productJsonLd(skybridge!, {
-      slug: "skybridge-terrace",
-      fromPrice: 495,
-      currency: "USD",
-      anyBuyable: true,
-      days: [
-        {
-          day: "Friday",
-          packageId: "abudhabi-skybridge-terrace-friday-2026",
-          name: "Friday Skybridge",
-          currency: "USD",
-          unitPrice: 495,
-          sellable: 8,
-          buyable: true,
-          reason: null,
-        },
-      ],
-    });
-    expect(priced.offers.price).toBe(495);
+    const priced = productJsonLd(
+      skybridge!,
+      presentmentOverlay({
+        slug: "skybridge-terrace",
+        fromPrice: 495,
+        currency: "USD",
+        anyBuyable: true,
+        days: [
+          {
+            day: "Friday",
+            packageId: "abudhabi-skybridge-terrace-friday-2026",
+            name: "Friday Skybridge",
+            currency: "USD",
+            unitPrice: 495,
+            sourceUnitPrice: 495,
+            sourceCurrency: "USD",
+            sellable: 8,
+            buyable: true,
+            reason: null,
+          },
+        ],
+      }),
+    );
+    expect(priced.offers.price).toBe(usdToAed(495));
+    expect(priced.offers.priceCurrency).toBe("AED");
     expect(priced.offers.availability).toBe("https://schema.org/InStock");
     const contact = productJsonLd(paddock!);
     expect(contact.offers.price).toBeUndefined();

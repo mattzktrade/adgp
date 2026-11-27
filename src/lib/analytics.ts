@@ -57,13 +57,13 @@ export function trackViewContent(params: {
     content_ids: [params.contentId],
     content_type: "product",
     content_category: params.contentCategory,
-    ...(typeof params.value === "number" ? { value: params.value, currency: params.currency || "USD" } : {}),
+    ...(typeof params.value === "number" ? { value: params.value, currency: params.currency || "AED" } : {}),
   });
 }
 
-export function trackGenerateLead(params: { packageName: string; day: string; guests: number }) {
+export function trackGenerateLead(params: { packageName: string; day: string; guests: number; currency?: string }) {
   gtag("event", "generate_lead", {
-    currency: "USD",
+    currency: params.currency || "AED",
     package_name: params.packageName,
     day: params.day,
     guests: params.guests,
@@ -75,9 +75,16 @@ export function trackGenerateLead(params: { packageName: string; day: string; gu
   });
 }
 
-export function trackBeginCheckout(params: { packageName: string; day: string; guests: number; value: number }) {
+export function trackBeginCheckout(params: {
+  packageName: string;
+  day: string;
+  guests: number;
+  value: number;
+  currency?: string;
+}) {
+  const currency = params.currency || "AED";
   gtag("event", "begin_checkout", {
-    currency: "USD",
+    currency,
     value: params.value,
     package_name: params.packageName,
     day: params.day,
@@ -88,7 +95,7 @@ export function trackBeginCheckout(params: { packageName: string; day: string; g
     content_category: params.day,
     num_items: params.guests,
     value: params.value,
-    currency: "USD",
+    currency,
   });
 }
 

@@ -5,14 +5,29 @@ import { ContactUs } from "@/components/site/ContactUs";
 import { PhoneField } from "@/components/site/PhoneField";
 import { trackBeginCheckout, trackGenerateLead } from "@/lib/analytics";
 import { createCheckoutSession } from "@/lib/checkout";
-import { availabilityLabel, formatMoney, type PackageOverlay } from "@/lib/crm-catalog";
+import {
+  availabilityLabel,
+  formatPresentment,
+  formatPresentmentPaid,
+  type DayAvailability,
+  type PackageOverlay,
+} from "@/lib/crm-catalog";
+import { PRESENTMENT_CURRENCY, presentmentPaidAed } from "@/lib/money";
 import { dayOptionsFor, type Pkg } from "@/lib/packages";
-import { applyPromoCode, normalizePromoCode, type PromoQuote } from "@/lib/promo";
+import { applyPromoCode, normalizePromoCode, presentmentPromoLabel, type PromoQuote } from "@/lib/promo";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_HREF, CONTACT_WHATSAPP_LABEL, PATHS } from "@/lib/site";
 import { submitAvailabilityRequest } from "@/lib/submit-enquiry";
 
 const field =
   "w-full border-b border-input bg-transparent py-3 text-base outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary";
+
+function sourcePrice(day: DayAvailability | null): { amount: number; currency: string } {
+  if (!day) return { amount: 0, currency: "USD" };
+  return {
+    amount: day.sourceUnitPrice ?? day.unitPrice,
+    currency: (day.sourceCurrency || day.currency || "USD").trim().toUpperCase() || "USD",
+  };
+}
 
 export function CheckoutPanel({
   pkg,
@@ -49,13 +64,23 @@ export function CheckoutPanel({
   const guestCount = Number(guests);
   const canBuy = checkoutEnabled && Boolean(selected?.buyable) && pkg.slug !== "paddock-club";
   const soldOut = Boolean(selected && !selected.buyable && selected.reason === "sold_out");
-  const listUnitPrice = selected?.buyable ? selected.unitPrice : overlay.fromPrice;
-  const currency = selected?.currency || overlay.currency;
+  const sourced = sourcePrice(selected);
+  const listUnitPrice = selected?.buyable ? sourced.amount : overlay.fromPrice;
+  const listCurrency = selected?.buyable ? sourced.currency : overlay.days[0]?.sourceCurrency || overlay.currency;
   const validGuests = Number.isInteger(guestCount) && guestCount > 0;
   const chargedUnitPrice = promo?.applied ? promo.unitPrice : listUnitPrice;
   const listTotal = selected?.buyable && validGuests && listUnitPrice ? listUnitPrice * guestCount : null;
   const total = selected?.buyable && validGuests && chargedUnitPrice ? chargedUnitPrice * guestCount : null;
   const unitPrice = chargedUnitPrice;
+  const displayCurrency = listCurrency;
+  const paidLabel =
+    listUnitPrice != null && chargedUnitPrice != null
+      ? formatPresentmentPaid(listUnitPrice, chargedUnitPrice, promo?.percent)
+      : null;
+  const totalLabel =
+    listUnitPrice != null && chargedUnitPrice != null && validGuests
+      ? formatPresentmentPaid(listUnitPrice, chargedUnitPrice, promo?.percent, guestCount)
+      : null;
   const stockLimit = canBuy && selected ? Math.max(1, Math.min(200, selected.sellable)) : null;
   const maxGuests = stockLimit ?? 200;
   const [limitHit, setLimitHit] = useState(false);
@@ -73,12 +98,13 @@ export function CheckoutPanel({
       setPromoError("This code is not valid for the selected day.");
       return;
     }
+    const priced = sourcePrice(selected);
     const result = applyPromoCode({
       code: promo.code,
       slug: pkg.slug,
       day,
-      unitPrice: selected.unitPrice,
-      currency: selected.currency,
+      unitPrice: priced.amount,
+      currency: priced.currency,
     });
     if (!result.ok) {
       setPromo(null);
@@ -87,7 +113,7 @@ export function CheckoutPanel({
     }
     setPromo(result.applied ? result : null);
     setPromoError(null);
-  }, [day, pkg.slug, promo?.code, selected?.buyable, selected?.unitPrice, selected?.currency]);
+  }, [day, pkg.slug, promo?.code, selected?.buyable, selected?.unitPrice, selected?.sourceUnitPrice, selected?.sourceCurrency, selected?.currency]);
 
   const applyTypedPromo = () => {
     if (!selected?.buyable || !selected.unitPrice) {
@@ -95,12 +121,13 @@ export function CheckoutPanel({
       setPromoError("Choose an available day before applying a code.");
       return false;
     }
+    const priced = sourcePrice(selected);
     const result = applyPromoCode({
       code: promoInput,
       slug: pkg.slug,
       day,
-      unitPrice: selected.unitPrice,
-      currency: selected.currency,
+      unitPrice: priced.amount,
+      currency: priced.currency,
     });
     if (!result.ok) {
       setPromo(null);
@@ -168,8 +195,8 @@ export function CheckoutPanel({
                       code: typedCode,
                       slug: pkg.slug,
                       day,
-                      unitPrice: selected?.unitPrice || 0,
-                      currency,
+                      unitPrice: sourcePrice(selected).amount,
+                      currency: sourcePrice(selected).currency,
                     });
                     if (!next.ok) {
                       setPromo(null);
@@ -181,11 +208,16 @@ export function CheckoutPanel({
                     setPromo(checkoutPromo);
                     setPromoError(null);
                   }
-                  const payTotal =
-                    selected?.buyable && validGuests
-                      ? (checkoutPromo?.applied ? checkoutPromo.unitPrice : selected.unitPrice) * guestCount
-                      : (total ?? 0);
-                  trackBeginCheckout({ packageName: pkg.name, day, guests: guestCount, value: payTotal });
+                  const listEach = sourcePrice(selected).amount;
+                  const payEach = checkoutPromo?.applied ? checkoutPromo.unitPrice : listEach;
+                  const payAed = presentmentPaidAed(listEach, payEach, checkoutPromo?.percent) * guestCount;
+                  trackBeginCheckout({
+                    packageName: pkg.name,
+                    day,
+                    guests: guestCount,
+                    value: payAed,
+                    currency: PRESENTMENT_CURRENCY,
+                  });
                   const result = await createCheckoutSession({
                     data: {
                       slug: pkg.slug,
@@ -222,7 +254,7 @@ export function CheckoutPanel({
                   setError(result.message);
                   return;
                 }
-                trackGenerateLead({ packageName: pkg.name, day, guests: guestCount });
+                trackGenerateLead({ packageName: pkg.name, day, guests: guestCount, currency: PRESENTMENT_CURRENCY });
                 setSent(true);
               } catch {
                 setError("We couldn't send that just now. Please try again in a moment.");
@@ -236,9 +268,11 @@ export function CheckoutPanel({
             {unitPrice ? (
               <div className="mt-5">
                 {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (
-                  <div className="text-lg text-muted-foreground line-through">{formatMoney(listUnitPrice, currency)}</div>
+                  <div className="text-lg text-muted-foreground line-through">{formatPresentment(listUnitPrice, displayCurrency)}</div>
                 ) : null}
-                <div className="font-display text-5xl leading-none">{formatMoney(unitPrice, currency)}</div>
+                <div className="font-display text-5xl leading-none">
+                  {paidLabel ?? formatPresentment(unitPrice, displayCurrency)}
+                </div>
                 <div className="mt-2 text-sm text-muted-foreground">
                   {canBuy ? `Per guest · ${day}` : "From, per guest"}
                   {promo?.applied ? ` · ${promo.code}` : ""}
@@ -266,7 +300,9 @@ export function CheckoutPanel({
                   >
                     <div className="text-sm">{d}</div>
                     {option?.buyable && option.unitPrice > 0 ? (
-                      <div className="mt-1 font-display text-lg text-foreground">{formatMoney(option.unitPrice, option.currency)}</div>
+                      <div className="mt-1 font-display text-lg text-foreground">
+                        {formatPresentment(option.sourceUnitPrice ?? option.unitPrice, option.sourceCurrency || option.currency)}
+                      </div>
                     ) : (
                       <div className="mt-1 text-xs">{option?.reason === "sold_out" ? "Sold out" : "Contact"}</div>
                     )}
@@ -346,7 +382,7 @@ export function CheckoutPanel({
                       <div className="flex items-start justify-between gap-4 border border-primary/60 bg-primary/10 p-3">
                         <div>
                           <div className="font-display text-lg leading-none">{promo.code}</div>
-                          <p className="mt-1 text-sm text-muted-foreground">{promo.label}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{presentmentPromoLabel(promo.label)}</p>
                         </div>
                         <button type="button" disabled={pending} onClick={clearPromo} className="text-sm underline underline-offset-4">
                           Remove
@@ -400,18 +436,20 @@ export function CheckoutPanel({
                   </span>
                   <span className="text-right">
                     {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (
-                      <span className="mr-2 text-muted-foreground line-through">{formatMoney(listUnitPrice, currency)}</span>
+                      <span className="mr-2 text-muted-foreground line-through">{formatPresentment(listUnitPrice, displayCurrency)}</span>
                     ) : null}
-                    {formatMoney(unitPrice || 0, currency)} each
+                    {paidLabel ?? formatPresentment(unitPrice || 0, displayCurrency)} each
                   </span>
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-4 border-t border-border pt-3">
                   <span className="eyebrow text-muted-foreground">Total to pay</span>
                   <span className="text-right">
                     {promo?.applied && listTotal && listTotal !== total ? (
-                      <span className="mr-2 text-lg text-muted-foreground line-through">{formatMoney(listTotal, currency)}</span>
+                      <span className="mr-2 text-lg text-muted-foreground line-through">{formatPresentment(listTotal, displayCurrency)}</span>
                     ) : null}
-                    <span className="font-display text-3xl leading-none">{formatMoney(total, currency)}</span>
+                    <span className="font-display text-3xl leading-none">
+                      {totalLabel ?? formatPresentment(total, displayCurrency)}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -424,7 +462,11 @@ export function CheckoutPanel({
                 disabled={pending || !total}
                 className="chevron-btn mt-7 w-full bg-primary py-4 font-display text-lg font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
-                {pending ? "Opening checkout…" : total ? `Pay ${formatMoney(total, currency)} securely` : "Pay securely"}
+                {pending
+                  ? "Opening checkout…"
+                  : total
+                    ? `Pay ${totalLabel ?? formatPresentment(total, displayCurrency)} securely`
+                    : "Pay securely"}
               </button>
             ) : checkoutEnabled ? (
               <p className="mt-7 text-sm text-muted-foreground">

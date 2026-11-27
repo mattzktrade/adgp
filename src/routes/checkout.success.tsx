@@ -66,7 +66,7 @@ function CheckoutSuccessPage() {
         packageName: result.packageName || "Abu Dhabi GP package",
         guests: result.guests || 0,
         value: result.totalAmount || 0,
-        currency: result.currency || "USD",
+        currency: result.currency || "AED",
       });
       return true;
     };
@@ -129,7 +129,7 @@ function CheckoutSuccessPage() {
                 {state.totalAmount ? (
                   <div className="flex justify-between gap-6 border-t border-border pt-3 font-display text-2xl">
                     <dt>Total paid</dt>
-                    <dd>{formatMoney(state.totalAmount, state.currency || "USD")}</dd>
+                    <dd>{formatMoney(state.totalAmount, state.currency || "AED")}</dd>
                   </div>
                 ) : null}
               </dl>

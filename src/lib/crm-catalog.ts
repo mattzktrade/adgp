@@ -1,5 +1,6 @@
-import { dayOptionsFor } from "@/lib/packages";
 import { crmAdgpFetch, isCrmCatalogConfigured, type CrmCatalogItem } from "@/lib/crm-client";
+import { PRESENTMENT_CURRENCY, presentmentPaidAed, roundMoney, toPresentment } from "@/lib/money";
+import { dayOptionsFor } from "@/lib/packages";
 
 export type DayAvailability = {
   day: string;
@@ -7,6 +8,8 @@ export type DayAvailability = {
   name: string;
   currency: string;
   unitPrice: number;
+  sourceUnitPrice: number;
+  sourceCurrency: string;
   sellable: number;
   buyable: boolean;
   reason: string | null;
@@ -31,7 +34,7 @@ export function availabilityLabel(sellable: number, buyable: boolean): string {
   return "Available";
 }
 
-export function formatMoney(amount: number, currency = "USD"): string {
+export function formatMoney(amount: number, currency = PRESENTMENT_CURRENCY): string {
   const cents = Math.round(amount * 100);
   const fractionDigits = cents % 100 === 0 ? 0 : 2;
   try {
@@ -44,6 +47,44 @@ export function formatMoney(amount: number, currency = "USD"): string {
   } catch {
     return fractionDigits === 0 ? `${currency} ${Math.round(amount)}` : `${currency} ${(cents / 100).toFixed(2)}`;
   }
+}
+
+export function formatPresentment(amount: number, currency?: string | null): string {
+  const presented = toPresentment(amount, currency);
+  return formatMoney(presented.amount, presented.currency);
+}
+
+/** Paid AED after a percent-off of the shown list price, or a converted fixed USD promo. */
+export function formatPresentmentPaid(
+  listUsd: number,
+  paidUsd: number,
+  percent?: number | null,
+  guests = 1,
+): string {
+  const each = presentmentPaidAed(listUsd, paidUsd, percent);
+  return formatMoney(roundMoney(each * Math.max(1, guests)), PRESENTMENT_CURRENCY);
+}
+
+/** Convert a USD CRM overlay into AED for public pages. Leaves source prices in USD for promo + Stripe. */
+export function presentmentOverlay(overlay: PackageOverlay): PackageOverlay {
+  const overlayCurrency = toPresentment(overlay.fromPrice ?? 0, overlay.currency).currency;
+  return {
+    ...overlay,
+    fromPrice: overlay.fromPrice != null ? toPresentment(overlay.fromPrice, overlay.currency).amount : null,
+    currency: overlayCurrency || PRESENTMENT_CURRENCY,
+    days: overlay.days.map((day) => {
+      const sourceUnitPrice = day.sourceUnitPrice ?? day.unitPrice;
+      const sourceCurrency = (day.sourceCurrency || day.currency || "USD").trim().toUpperCase() || "USD";
+      const presented = toPresentment(day.unitPrice, day.currency);
+      return {
+        ...day,
+        sourceUnitPrice,
+        sourceCurrency,
+        unitPrice: day.unitPrice > 0 ? presented.amount : day.unitPrice,
+        currency: presented.currency,
+      };
+    }),
+  };
 }
 
 async function fetchCrmCatalogOnce(): Promise<CrmCatalogItem[]> {
@@ -79,23 +120,28 @@ export function overlayForSlug(items: CrmCatalogItem[], slug: string): PackageOv
   const days = dayOptionsFor(slug)
     .map((day) => items.find((item) => item.slug === slug && item.day === day))
     .filter((item): item is CrmCatalogItem => Boolean(item))
-    .map((item) => ({
-      day: item.day,
-      packageId: item.packageId,
-      name: item.name,
-      currency: item.currency,
-      unitPrice: item.unitPrice,
-      sellable: item.sellable,
-      buyable: item.buyable,
-      reason: item.reason,
-    }));
+    .map((item) => {
+      const sourceCurrency = (item.currency || "USD").trim().toUpperCase() || "USD";
+      return {
+        day: item.day,
+        packageId: item.packageId,
+        name: item.name,
+        currency: sourceCurrency,
+        unitPrice: item.unitPrice,
+        sourceUnitPrice: item.unitPrice,
+        sourceCurrency,
+        sellable: item.sellable,
+        buyable: item.buyable,
+        reason: item.reason,
+      };
+    });
   const priced = days.filter((day) => day.buyable && day.unitPrice > 0);
   const weekend = priced.find((day) => day.day === "3-day weekend");
   return {
     slug,
     days,
     fromPrice: weekend?.unitPrice ?? (priced.length ? Math.min(...priced.map((day) => day.unitPrice)) : null),
-    currency: weekend?.currency || priced[0]?.currency || days[0]?.currency || "USD",
+    currency: weekend?.sourceCurrency || priced[0]?.sourceCurrency || days[0]?.sourceCurrency || "USD",
     anyBuyable: priced.length > 0,
   };
 }

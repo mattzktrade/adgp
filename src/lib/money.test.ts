@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { overlayForSlug, availabilityLabel, formatMoney } from "@/lib/crm-catalog";
+import { overlayForSlug, availabilityLabel, formatMoney, formatPresentment, formatPresentmentPaid, presentmentOverlay } from "@/lib/crm-catalog";
 import type { CrmCatalogItem } from "@/lib/crm-client";
+import { AED_PER_USD, presentmentPaidAed, stripeAedUnitAmount, toPresentment, usdToAed } from "@/lib/money";
 
 const skybridgeFriday: CrmCatalogItem = {
   slug: "skybridge-terrace",
@@ -36,6 +37,41 @@ describe("catalog overlay", () => {
     expect(availabilityLabel(0, false)).toBe("Sold out");
     expect(formatMoney(495, "USD")).toContain("495");
     expect(formatMoney(420.75, "USD")).toContain("420.75");
+  });
+
+  it("converts USD catalog amounts to AED for public presentment only", () => {
+    expect(AED_PER_USD).toBe(3.6725);
+    expect(usdToAed(495)).toBe(1825);
+    expect(usdToAed(175)).toBe(650);
+    expect(usdToAed(200)).toBe(750);
+    expect(usdToAed(420.75)).toBe(1550);
+    expect(toPresentment(495, "USD")).toEqual({ amount: 1825, currency: "AED" });
+    expect(toPresentment(1825, "AED")).toEqual({ amount: 1825, currency: "AED" });
+    expect(stripeAedUnitAmount(495)).toBe(182500);
+    expect(presentmentPaidAed(495, 495)).toBe(1825);
+    expect(presentmentPaidAed(495, 175)).toBe(650);
+    expect(presentmentPaidAed(495, 420.75, 15)).toBe(1551.25);
+    expect(presentmentPaidAed(800, 680, 15)).toBe(2507.5);
+    expect(stripeAedUnitAmount(175)).toBe(65000);
+    expect(stripeAedUnitAmount(420.75, { listUsd: 495, percent: 15 })).toBe(155125);
+    expect(stripeAedUnitAmount(680, { listUsd: 800, percent: 15 })).toBe(250750);
+    expect(formatPresentment(495, "USD")).toContain("1,825");
+    expect(formatPresentmentPaid(495, 420.75, 15)).toMatch(/1,551\.25/);
+    expect(formatPresentmentPaid(495, 175)).toMatch(/650/);
+    const overlay = presentmentOverlay(
+      overlayForSlug(
+        [
+          skybridgeFriday,
+          { ...skybridgeFriday, day: "3-day weekend", unitPrice: 5500, packageId: "weekend" },
+        ],
+        "skybridge-terrace",
+      ),
+    );
+    expect(overlay.currency).toBe("AED");
+    expect(overlay.fromPrice).toBe(usdToAed(5500));
+    expect(overlay.days.find((day) => day.day === "Friday")?.sourceUnitPrice).toBe(495);
+    expect(overlay.days.find((day) => day.day === "Friday")?.sourceCurrency).toBe("USD");
+    expect(overlay.days.find((day) => day.day === "Friday")?.unitPrice).toBe(usdToAed(495));
   });
 
   it("does not invent a from-price when every day is contact-only", () => {

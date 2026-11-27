@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { applyPromoCode, normalizePromoCode, promoErrorIfInvalid } from "@/lib/promo";
+import { presentmentPaidAed, usdToAed } from "@/lib/money";
+import { applyPromoCode, normalizePromoCode, presentmentPromoLabel, promoErrorIfInvalid } from "@/lib/promo";
 
 describe("promo codes", () => {
   it("normalises codes so MBDXBFRI and mbdxbfri are the same", () => {
@@ -55,7 +56,7 @@ describe("promo codes", () => {
   it("takes 15% off Saturday and Sunday Marsa Box with BM15", () => {
     expect(
       applyPromoCode({ code: "BM15", slug: "marsa-box", day: "Saturday", unitPrice: 800 }),
-    ).toMatchObject({ ok: true, applied: true, code: "BM15", unitPrice: 680 });
+    ).toMatchObject({ ok: true, applied: true, code: "BM15", unitPrice: 680, percent: 15 });
     expect(
       applyPromoCode({ code: "bm15", slug: "marsa-box", day: "Sunday", unitPrice: 800 }),
     ).toMatchObject({ ok: true, applied: true, unitPrice: 680 });
@@ -92,6 +93,7 @@ describe("promo codes", () => {
       ok: true,
       applied: true,
       unitPrice: 420.75,
+      percent: 15,
     });
   });
 
@@ -198,6 +200,23 @@ describe("promo codes", () => {
       applied: false,
       unitPrice: 495,
     });
+  });
+
+  it("presents fixed-code labels in AED without changing USD math", () => {
+    expect(presentmentPromoLabel("Friday Skybridge Terrace at $175")).toContain("650");
+    expect(presentmentPromoLabel("Friday Marsa Box at $200")).toContain("750");
+    expect(usdToAed(175)).toBe(650);
+    const friday = applyPromoCode({
+      code: "MBDXBFRI",
+      slug: "skybridge-terrace",
+      day: "Friday",
+      unitPrice: 495,
+      currency: "USD",
+    });
+    expect(friday.ok && friday.applied && friday.unitPrice).toBe(175);
+    expect(friday.ok && friday.applied && friday.percent).toBeNull();
+    expect(presentmentPaidAed(495, 175)).toBe(650);
+    expect(presentmentPaidAed(495, 420.75, 15)).toBe(1551.25);
   });
 
   it("rejects unknown codes instead of silently ignoring them", () => {

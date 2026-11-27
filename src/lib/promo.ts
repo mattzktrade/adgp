@@ -1,5 +1,7 @@
 /** One discount code per booking. Codes are matched after trim + uppercase; they never combine. */
 
+import { formatPresentment } from "@/lib/crm-catalog";
+
 export const PERCENT_OFF_SLUGS = ["skybridge-terrace", "marsa-box", "velocity-terrace"] as const;
 
 export type PromoQuote = {
@@ -10,6 +12,7 @@ export type PromoQuote = {
   listUnitPrice: number;
   unitPrice: number;
   savings: number;
+  percent: number | null;
 };
 
 export type PromoResult = PromoQuote | { ok: false; message: string };
@@ -109,7 +112,13 @@ export function promoErrorIfInvalid(
   return null;
 }
 
-function quote(listUnitPrice: number, unitPrice: number, code: string, label: string): PromoQuote {
+function quote(
+  listUnitPrice: number,
+  unitPrice: number,
+  code: string,
+  label: string,
+  percent: number | null = null,
+): PromoQuote {
   const paid = roundMoney(unitPrice);
   const list = roundMoney(listUnitPrice);
   return {
@@ -120,6 +129,7 @@ function quote(listUnitPrice: number, unitPrice: number, code: string, label: st
     listUnitPrice: list,
     unitPrice: paid,
     savings: roundMoney(list - paid),
+    percent,
   };
 }
 
@@ -133,7 +143,14 @@ function unchanged(listUnitPrice: number): PromoQuote {
     listUnitPrice: list,
     unitPrice: list,
     savings: 0,
+    percent: null,
   };
+}
+
+/** Customer-facing promo copy. Math stays USD; dollar amounts are shown in AED. */
+export function presentmentPromoLabel(label: string | null): string | null {
+  if (!label) return label;
+  return label.replace(/\$([0-9]+(?:\.[0-9]+)?)/g, (_match, raw: string) => formatPresentment(Number(raw), "USD"));
 }
 
 /**
@@ -174,5 +191,5 @@ export function applyPromoCode(input: {
   if (paid >= list) {
     return { ok: false, message: "This code does not reduce the price on this package." };
   }
-  return quote(list, paid, promo.code, promo.label);
+  return quote(list, paid, promo.code, promo.label, promo.percent);
 }

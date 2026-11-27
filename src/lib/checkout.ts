@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { loadPackageOverlay } from "@/lib/crm-catalog";
 import { crmAdgpFetch, isCheckoutReady, isCrmCatalogConfigured, type CrmHold, type CrmOrderLookup } from "@/lib/crm-client";
+import { PRESENTMENT_CURRENCY, stripeAedUnitAmount, toPresentment, usdToAed } from "@/lib/money";
 import { dayOptionsFor, getPackage } from "@/lib/packages";
 import { applyPromoCode, promoErrorIfInvalid, type PromoQuote } from "@/lib/promo";
 import { takeRateLimit } from "@/lib/rate-limit";
@@ -24,7 +25,32 @@ function publicOrder(body: CrmOrderLookup): Omit<CrmOrderLookup, "orderId"> {
   for (const key of PUBLIC_ORDER_FIELDS) {
     if (body[key] !== undefined) Object.assign(order, { [key]: body[key] });
   }
-  return order;
+  return customerFacingOrder(order);
+}
+
+function customerFacingOrder<T extends { totalAmount?: number; currency?: string; guests?: number }>(
+  order: T,
+  stripe?: { amount_total?: number | null; currency?: string | null },
+): T {
+  if (stripe?.amount_total != null && stripe.currency) {
+    return {
+      ...order,
+      totalAmount: stripe.amount_total / 100,
+      currency: stripe.currency.toUpperCase(),
+    };
+  }
+  if (order.totalAmount == null) return order;
+  const currency = (order.currency || "USD").trim().toUpperCase();
+  const guests = order.guests;
+  if (currency === "USD" && guests && guests > 0) {
+    return {
+      ...order,
+      totalAmount: usdToAed(order.totalAmount / guests) * guests,
+      currency: PRESENTMENT_CURRENCY,
+    };
+  }
+  const presented = toPresentment(order.totalAmount, order.currency);
+  return { ...order, totalAmount: presented.amount, currency: presented.currency || PRESENTMENT_CURRENCY };
 }
 
 const checkoutInput = z.object({
@@ -54,6 +80,8 @@ async function createStripeSession(input: {
   phone: string;
   guests: number;
   paidUnitPrice: number;
+  listUnitPrice?: number;
+  promoPercent?: number | null;
   promoCode?: string | null;
 }): Promise<{ ok: true; url: string; sessionId: string } | { ok: false; message: string }> {
   const secret = stripeSecret();
@@ -74,8 +102,11 @@ async function createStripeSession(input: {
       {
         quantity: input.guests,
         price_data: {
-          currency: input.hold.currency.toLowerCase(),
-          unit_amount: Math.round(input.paidUnitPrice * 100),
+          currency: "aed",
+          unit_amount: stripeAedUnitAmount(input.paidUnitPrice, {
+            listUsd: input.listUnitPrice,
+            percent: input.promoPercent,
+          }),
           product_data: {
             name: `${input.hold.packageName} — Abu Dhabi GP 2026`,
             description: [input.day, promoNote].filter(Boolean).join(" · "),
@@ -129,6 +160,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       listUnitPrice: 0,
       unitPrice: 0,
       savings: 0,
+      percent: null,
     };
     try {
       const overlay = await loadPackageOverlay(data.slug, { live: true });
@@ -204,6 +236,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         phone: data.phone.trim(),
         guests: data.guests,
         paidUnitPrice,
+        listUnitPrice: quote.applied && quote.listUnitPrice > 0 ? quote.listUnitPrice : paidUnitPrice,
+        promoPercent: quote.percent,
         promoCode: quote.code,
       });
       if (!session.ok) {
@@ -286,9 +320,8 @@ export const confirmPaidCheckout = createServerFn({ method: "POST" })
           if (!body.pending && body.orderReference) {
             return {
               ok: true as const,
-              ...publicOrder(body),
+              ...customerFacingOrder(publicOrder(body), session),
               pending: false as const,
-              ...(session.amount_total != null ? { totalAmount: session.amount_total / 100 } : {}),
             };
           }
         }
@@ -303,8 +336,10 @@ export const confirmPaidCheckout = createServerFn({ method: "POST" })
         dealReference: fulfilled.dealReference,
         packageName: fulfilled.packageName,
         guests: fulfilled.guests,
-        totalAmount: session.amount_total != null ? session.amount_total / 100 : fulfilled.totalAmount,
-        currency: fulfilled.currency,
+        ...customerFacingOrder(
+          { totalAmount: fulfilled.totalAmount, currency: fulfilled.currency },
+          session,
+        ),
       };
     } catch (error) {
       console.error("[checkout] confirm failed", error);
