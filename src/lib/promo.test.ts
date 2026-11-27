@@ -25,7 +25,7 @@ describe("promo codes", () => {
     });
   });
 
-  it("sets Friday Marsa Box to $200 with BMDFRI", () => {
+  it("sets Friday Marsa Box to $175 with BMDFRI", () => {
     const result = applyPromoCode({
       code: "BMDFRI",
       slug: "marsa-box",
@@ -33,7 +33,7 @@ describe("promo codes", () => {
       unitPrice: 450,
       currency: "USD",
     });
-    expect(result).toMatchObject({ ok: true, applied: true, code: "BMDFRI", unitPrice: 200 });
+    expect(result).toMatchObject({ ok: true, applied: true, code: "BMDFRI", unitPrice: 175, savings: 275 });
   });
 
   it("sets Friday Marsa Box to $175 with BMFRI", () => {
@@ -97,7 +97,7 @@ describe("promo codes", () => {
     });
   });
 
-  it("does not stack a Friday $200 code with 15% off", () => {
+  it("does not stack a Friday fixed code with 15% off", () => {
     expect(
       applyPromoCode({
         code: "MBDXBFRI MBDXB15",
@@ -204,7 +204,7 @@ describe("promo codes", () => {
 
   it("presents fixed-code labels in AED without changing USD math", () => {
     expect(presentmentPromoLabel("Friday Skybridge Terrace at $175")).toContain("650");
-    expect(presentmentPromoLabel("Friday Marsa Box at $200")).toContain("750");
+    expect(presentmentPromoLabel("Friday Marsa Box at $175")).toContain("650");
     expect(usdToAed(175)).toBe(650);
     const friday = applyPromoCode({
       code: "MBDXBFRI",

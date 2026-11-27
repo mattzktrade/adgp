@@ -60,10 +60,10 @@ const PROMOS: Record<string, PromoRule> = {
   BMDFRI: {
     kind: "fixed",
     code: "BMDFRI",
-    amount: 200,
+    amount: 175,
     slug: "marsa-box",
     day: "Friday",
-    label: "Friday Marsa Box at $200",
+    label: "Friday Marsa Box at $175",
     error: "BMDFRI is only valid on Friday Marsa Box.",
   },
   BMFRI: {
