@@ -37,6 +37,7 @@ type PercentPromo = {
   code: string;
   percent: number;
   slugs: readonly string[];
+  days?: readonly string[];
   label: string;
   error: string;
 };
@@ -62,6 +63,15 @@ const PROMOS: Record<string, PromoRule> = {
     label: "Friday Marsa Box at $200",
     error: "BMDFRI is only valid on Friday Marsa Box.",
   },
+  BMFRI: {
+    kind: "fixed",
+    code: "BMFRI",
+    amount: 175,
+    slug: "marsa-box",
+    day: "Friday",
+    label: "Friday Marsa Box at $175",
+    error: "BMFRI is only valid on Friday Marsa Box.",
+  },
   MBDXB15: {
     kind: "percent",
     code: "MBDXB15",
@@ -69,6 +79,15 @@ const PROMOS: Record<string, PromoRule> = {
     slugs: PERCENT_OFF_SLUGS,
     label: "15% off",
     error: "MBDXB15 is valid on Skybridge Terrace, Marsa Box and Velocity Terrace.",
+  },
+  BM15: {
+    kind: "percent",
+    code: "BM15",
+    percent: 15,
+    slugs: ["marsa-box"],
+    days: ["Saturday", "Sunday"],
+    label: "15% off Saturday and Sunday Marsa Box",
+    error: "BM15 is only valid on Saturday and Sunday Marsa Box.",
   },
 };
 
@@ -83,7 +102,10 @@ export function promoErrorIfInvalid(
   const promo = PROMOS[key];
   if (!promo) return "That code isn't recognised.";
   if (promo.kind === "fixed" && (slug !== promo.slug || day !== promo.day)) return promo.error;
-  if (promo.kind === "percent" && !promo.slugs.includes(slug)) return promo.error;
+  if (promo.kind === "percent") {
+    if (!promo.slugs.includes(slug)) return promo.error;
+    if (promo.days && !promo.days.includes(day)) return promo.error;
+  }
   return null;
 }
 

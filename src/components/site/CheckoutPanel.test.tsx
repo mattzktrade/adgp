@@ -46,6 +46,35 @@ const overlay: PackageOverlay = {
   ],
 };
 
+const marsaOverlay: PackageOverlay = {
+  slug: "marsa-box",
+  currency: "USD",
+  fromPrice: 450,
+  anyBuyable: true,
+  days: [
+    {
+      day: "Friday",
+      packageId: "marsa-fri",
+      name: "Friday Marsa Box",
+      currency: "USD",
+      unitPrice: 450,
+      sellable: 10,
+      buyable: true,
+      reason: null,
+    },
+    {
+      day: "Saturday",
+      packageId: "marsa-sat",
+      name: "Saturday Marsa Box",
+      currency: "USD",
+      unitPrice: 800,
+      sellable: 10,
+      buyable: true,
+      reason: null,
+    },
+  ],
+};
+
 describe("CheckoutPanel promo codes", () => {
   it("applies MBDXBFRI on Friday Skybridge and does not stack 15% on top", async () => {
     const pkg = getPackage("skybridge-terrace")!;
@@ -65,5 +94,20 @@ describe("CheckoutPanel promo codes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("15% off")).toBeInTheDocument();
     expect(screen.getAllByText("$420.75").length).toBeGreaterThan(0);
+  });
+
+  it("applies BMFRI on Friday Marsa Box and BM15 on Saturday only", async () => {
+    const pkg = getPackage("marsa-box")!;
+    render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled />);
+    fireEvent.click(screen.getByRole("button", { name: /Friday/i }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "BMFRI" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("Friday Marsa Box at $175")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "BM15" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("15% off Saturday and Sunday Marsa Box")).toBeInTheDocument();
+    expect(screen.getAllByText("$680").length).toBeGreaterThan(0);
   });
 });

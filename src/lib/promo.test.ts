@@ -35,6 +35,32 @@ describe("promo codes", () => {
     expect(result).toMatchObject({ ok: true, applied: true, code: "BMDFRI", unitPrice: 200 });
   });
 
+  it("sets Friday Marsa Box to $175 with BMFRI", () => {
+    const result = applyPromoCode({
+      code: "bmfri",
+      slug: "marsa-box",
+      day: "Friday",
+      unitPrice: 450,
+      currency: "USD",
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      applied: true,
+      code: "BMFRI",
+      unitPrice: 175,
+      savings: 275,
+    });
+  });
+
+  it("takes 15% off Saturday and Sunday Marsa Box with BM15", () => {
+    expect(
+      applyPromoCode({ code: "BM15", slug: "marsa-box", day: "Saturday", unitPrice: 800 }),
+    ).toMatchObject({ ok: true, applied: true, code: "BM15", unitPrice: 680 });
+    expect(
+      applyPromoCode({ code: "bm15", slug: "marsa-box", day: "Sunday", unitPrice: 800 }),
+    ).toMatchObject({ ok: true, applied: true, unitPrice: 680 });
+  });
+
   it("takes 15% off Skybridge, Marsa Box and Velocity Terrace with MBDXB15", () => {
     expect(
       applyPromoCode({
@@ -120,6 +146,33 @@ describe("promo codes", () => {
     ).toMatchObject({
       ok: false,
       message: "BMDFRI is only valid on Friday Marsa Box.",
+    });
+    expect(
+      applyPromoCode({ code: "BMFRI", slug: "marsa-box", day: "Saturday", unitPrice: 800 }),
+    ).toMatchObject({
+      ok: false,
+      message: "BMFRI is only valid on Friday Marsa Box.",
+    });
+  });
+
+  it("rejects BM15 except on Saturday and Sunday Marsa Box", () => {
+    expect(
+      applyPromoCode({ code: "BM15", slug: "marsa-box", day: "Friday", unitPrice: 450 }),
+    ).toMatchObject({
+      ok: false,
+      message: "BM15 is only valid on Saturday and Sunday Marsa Box.",
+    });
+    expect(
+      applyPromoCode({ code: "BM15", slug: "marsa-box", day: "3-day weekend", unitPrice: 2000 }),
+    ).toMatchObject({
+      ok: false,
+      message: "BM15 is only valid on Saturday and Sunday Marsa Box.",
+    });
+    expect(
+      applyPromoCode({ code: "BM15", slug: "skybridge-terrace", day: "Saturday", unitPrice: 495 }),
+    ).toMatchObject({
+      ok: false,
+      message: "BM15 is only valid on Saturday and Sunday Marsa Box.",
     });
   });
 
