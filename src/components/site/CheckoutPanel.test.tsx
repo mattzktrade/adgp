@@ -55,8 +55,8 @@ describe("CheckoutPanel promo codes", () => {
       target: { value: "MBDXBFRI" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText("Friday Skybridge Terrace at $200")).toBeInTheDocument();
-    expect(screen.getAllByText(/\$200/).length).toBeGreaterThan(0);
+    expect(await screen.findByText("Friday Skybridge Terrace at $175")).toBeInTheDocument();
+    expect(screen.getAllByText(/\$175/).length).toBeGreaterThan(0);
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), {

@@ -47,10 +47,10 @@ const PROMOS: Record<string, PromoRule> = {
   MBDXBFRI: {
     kind: "fixed",
     code: "MBDXBFRI",
-    amount: 200,
+    amount: 175,
     slug: "skybridge-terrace",
     day: "Friday",
-    label: "Friday Skybridge Terrace at $200",
+    label: "Friday Skybridge Terrace at $175",
     error: "MBDXBFRI is only valid on Friday Skybridge Terrace.",
   },
   BMDFRI: {
@@ -116,7 +116,7 @@ function unchanged(listUnitPrice: number): PromoQuote {
 
 /**
  * Apply at most one code to a catalog unit price.
- * Fixed $200 offers are USD and never raise the price.
+ * Fixed-price offers are USD and never raise the price.
  */
 export function applyPromoCode(input: {
   code?: string | null;

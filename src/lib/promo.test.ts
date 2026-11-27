@@ -7,7 +7,7 @@ describe("promo codes", () => {
     expect(normalizePromoCode("  mbdxbfri ")).toBe("MBDXBFRI");
   });
 
-  it("sets Friday Skybridge Terrace to $200 with MBDXBFRI", () => {
+  it("sets Friday Skybridge Terrace to $175 with MBDXBFRI", () => {
     const result = applyPromoCode({
       code: "mbdxbfri",
       slug: "skybridge-terrace",
@@ -19,8 +19,8 @@ describe("promo codes", () => {
       ok: true,
       applied: true,
       code: "MBDXBFRI",
-      unitPrice: 200,
-      savings: 295,
+      unitPrice: 175,
+      savings: 320,
     });
   });
 
@@ -98,7 +98,7 @@ describe("promo codes", () => {
       day: "Friday",
       unitPrice: 495,
     });
-    expect(friday.ok && friday.applied && friday.unitPrice).toBe(200);
+    expect(friday.ok && friday.applied && friday.unitPrice).toBe(175);
     expect(fifteen.ok && fifteen.applied && fifteen.unitPrice).toBe(420.75);
     expect(promoErrorIfInvalid("MBDXB15", "skybridge-terrace", "Friday")).toBeNull();
   });
