@@ -47,3 +47,8 @@ export function absoluteUrl(path = "/"): string {
 export function packagePath(slug: string): string {
   return `/packages/${slug}`;
 }
+
+export function packagePromoUrl(slug: string, code: string): string {
+  const promo = code.trim().toUpperCase();
+  return `${absoluteUrl(packagePath(slug))}?promo=${encodeURIComponent(promo)}`;
+}

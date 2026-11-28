@@ -87,12 +87,12 @@ describe("CheckoutPanel promo codes", () => {
   it("applies MBDXBFRI on Friday Skybridge and does not stack 15% on top", async () => {
     const pkg = getPackage("skybridge-terrace")!;
     render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
-    fireEvent.click(screen.getByRole("button", { name: /Friday/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), {
       target: { value: "MBDXBFRI" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText(/Friday Skybridge Terrace at AED/)).toBeInTheDocument();
+    expect(await screen.findByText(/Friday Brunch Skybridge Terrace at AED/)).toBeInTheDocument();
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
@@ -107,15 +107,34 @@ describe("CheckoutPanel promo codes", () => {
   it("applies BMFRI on Friday Marsa Box and BM15 on Saturday only", async () => {
     const pkg = getPackage("marsa-box")!;
     render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled />);
-    fireEvent.click(screen.getByRole("button", { name: /Friday/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "BMFRI" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText(/Friday Marsa Box at AED/)).toBeInTheDocument();
+    expect(await screen.findByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
     fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "BM15" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("15% off Saturday and Sunday Marsa Box")).toBeInTheDocument();
     expect(screen.getAllByText(/2,507\.50/).length).toBeGreaterThan(0);
+  });
+
+  it("applies MBDXBFRI from the URL on Friday Brunch without clicking Apply", () => {
+    const pkg = getPackage("skybridge-terrace")!;
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled initialPromoCode="MBDXBFRI" />);
+    expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveClass("border-primary");
+    expect(screen.getByText(/Friday Brunch Skybridge Terrace at AED/)).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.getByText(/Per guest · Friday Brunch · MBDXBFRI/)).toBeInTheDocument();
+  });
+
+  it("applies BMFRI from the URL on Friday Brunch Marsa Box", () => {
+    const pkg = getPackage("marsa-box")!;
+    render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled initialPromoCode="BMFRI" />);
+    expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveClass("border-primary");
+    expect(screen.getByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
   });
 });

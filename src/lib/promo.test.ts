@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { presentmentPaidAed, usdToAed } from "@/lib/money";
-import { applyPromoCode, normalizePromoCode, presentmentPromoLabel, promoErrorIfInvalid } from "@/lib/promo";
+import {
+  applyPromoCode,
+  landingPromoFor,
+  normalizePromoCode,
+  presentmentPromoLabel,
+  promoCodeFromSearch,
+  promoErrorIfInvalid,
+  quoteLandingOffer,
+} from "@/lib/promo";
+import { packagePromoUrl } from "@/lib/site";
 
 describe("promo codes", () => {
   it("normalises codes so MBDXBFRI and mbdxbfri are the same", () => {
@@ -141,19 +150,19 @@ describe("promo codes", () => {
       }),
     ).toMatchObject({
       ok: false,
-      message: "MBDXBFRI is only valid on Friday Skybridge Terrace.",
+      message: "MBDXBFRI is only valid on Friday Brunch Skybridge Terrace.",
     });
     expect(
       applyPromoCode({ code: "BMDFRI", slug: "velocity-terrace", day: "Friday", unitPrice: 495 }),
     ).toMatchObject({
       ok: false,
-      message: "BMDFRI is only valid on Friday Marsa Box.",
+      message: "BMDFRI is only valid on Friday Brunch Marsa Box.",
     });
     expect(
       applyPromoCode({ code: "BMFRI", slug: "marsa-box", day: "Saturday", unitPrice: 800 }),
     ).toMatchObject({
       ok: false,
-      message: "BMFRI is only valid on Friday Marsa Box.",
+      message: "BMFRI is only valid on Friday Brunch Marsa Box.",
     });
   });
 
@@ -203,8 +212,8 @@ describe("promo codes", () => {
   });
 
   it("presents fixed-code labels in AED without changing USD math", () => {
-    expect(presentmentPromoLabel("Friday Skybridge Terrace at $175")).toContain("650");
-    expect(presentmentPromoLabel("Friday Marsa Box at $175")).toContain("650");
+    expect(presentmentPromoLabel("Friday Brunch Skybridge Terrace at $175")).toContain("650");
+    expect(presentmentPromoLabel("Friday Brunch Marsa Box at $175")).toContain("650");
     expect(usdToAed(175)).toBe(650);
     const friday = applyPromoCode({
       code: "MBDXBFRI",
@@ -226,5 +235,56 @@ describe("promo codes", () => {
       ok: false,
       message: "That code isn't recognised.",
     });
+  });
+
+  it("reads promo from a search object or query string without dropping other params", () => {
+    expect(promoCodeFromSearch({ promo: "mbdxbfri", fbclid: "abc" })).toBe("mbdxbfri");
+    expect(promoCodeFromSearch("?promo=BMFRI&fbclid=abc&utm_source=facebook")).toBe("BMFRI");
+    expect(promoCodeFromSearch({ fbclid: "abc" })).toBeUndefined();
+  });
+
+  it("locks Friday ad codes to the matching package day", () => {
+    expect(landingPromoFor("MBDXBFRI", "skybridge-terrace")).toEqual({ code: "MBDXBFRI", day: "Friday" });
+    expect(landingPromoFor("bmfri", "marsa-box")).toEqual({ code: "BMFRI", day: "Friday" });
+    expect(landingPromoFor("BMFRI", "skybridge-terrace")).toBeNull();
+    expect(landingPromoFor("MBDXB15", "skybridge-terrace")).toEqual({ code: "MBDXB15", day: null });
+  });
+
+  it("quotes Friday landing offers at $175 / AED 650", () => {
+    const skybridge = quoteLandingOffer({
+      code: "MBDXBFRI",
+      slug: "skybridge-terrace",
+      days: [
+        {
+          day: "Friday",
+          buyable: true,
+          unitPrice: 495,
+          sourceUnitPrice: 495,
+          sourceCurrency: "USD",
+          sellable: 12,
+        },
+      ],
+    });
+    expect(skybridge).toMatchObject({
+      code: "MBDXBFRI",
+      day: "Friday",
+      quote: { applied: true, unitPrice: 175 },
+    });
+    expect(
+      quoteLandingOffer({
+        code: "BMFRI",
+        slug: "marsa-box",
+        days: [{ day: "Friday", buyable: false, unitPrice: 450, sellable: 0 }],
+      }),
+    ).toBeNull();
+  });
+
+  it("builds shareable Friday ad URLs", () => {
+    expect(packagePromoUrl("skybridge-terrace", "MBDXBFRI")).toBe(
+      "https://abudhabi.zk-sports.com/packages/skybridge-terrace?promo=MBDXBFRI",
+    );
+    expect(packagePromoUrl("marsa-box", "bmfri")).toBe(
+      "https://abudhabi.zk-sports.com/packages/marsa-box?promo=BMFRI",
+    );
   });
 });

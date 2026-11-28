@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { CheckoutPanel } from "@/components/site/CheckoutPanel";
 import { FaqList } from "@/components/site/FaqList";
@@ -6,9 +6,11 @@ import { Breadcrumbs } from "@/components/site/PageChrome";
 import { PackageMedia } from "@/components/site/PackageMedia";
 import { Countdown, Eyebrow, Footer, Nav, Reveal } from "@/components/site/parts";
 import { trackViewContent } from "@/lib/analytics";
-import { availabilityLabel, formatMoney, preferredDayPrice } from "@/lib/crm-catalog";
+import { availabilityLabel, formatMoney, formatPresentment, formatPresentmentPaid, preferredDayPrice } from "@/lib/crm-catalog";
+import { PRESENTMENT_CURRENCY, presentmentPaidAed } from "@/lib/money";
 import { loadPackageStorefront } from "@/lib/storefront";
-import { EVENT, getPackage, PACKAGES, relatedGuideFor, TIERS } from "@/lib/packages";
+import { dayLabelFor, EVENT, getPackage, PACKAGES, relatedGuideFor, TIERS } from "@/lib/packages";
+import { promoCodeFromSearch, quoteLandingOffer } from "@/lib/promo";
 import { breadcrumbJsonLd, faqJsonLd, pageHead, productJsonLd, videoJsonLd } from "@/lib/seo";
 import { BRAND, PATHS, packagePath } from "@/lib/site";
 
@@ -58,20 +60,31 @@ export const Route = createFileRoute("/packages/$slug")({
 
 function PackagePage() {
   const { pkg: p, overlay, checkoutEnabled } = Route.useLoaderData();
+  const location = useRouterState({ select: (state) => state.location });
+  const promoCode =
+    promoCodeFromSearch(location.search) ??
+    promoCodeFromSearch((location as { searchStr?: string }).searchStr) ??
+    (typeof window !== "undefined" ? promoCodeFromSearch(window.location.search) : undefined);
+  const landingOffer = quoteLandingOffer({ code: promoCode, slug: p.slug, days: overlay.days });
+  const landingPaidAed = landingOffer
+    ? presentmentPaidAed(landingOffer.quote.listUnitPrice, landingOffer.quote.unitPrice, landingOffer.quote.percent)
+    : null;
   const guide = relatedGuideFor(p);
   const related = PACKAGES.filter((x) => x.slug !== p.slug && x.tier === p.tier)
     .concat(PACKAGES.filter((x) => x.tier !== p.tier))
     .slice(0, 3);
   const heroPrice = preferredDayPrice(overlay);
+  const viewValue = landingPaidAed ?? heroPrice?.amount;
+  const viewCurrency = landingOffer ? PRESENTMENT_CURRENCY : heroPrice?.currency;
   useEffect(() => {
     trackViewContent({
       contentName: p.name,
       contentId: p.slug,
       contentCategory: TIERS[p.tier].label,
-      value: heroPrice?.amount,
-      currency: heroPrice?.currency,
+      value: viewValue,
+      currency: viewCurrency,
     });
-  }, [p.name, p.slug, p.tier, heroPrice?.amount, heroPrice?.currency]);
+  }, [p.name, p.slug, p.tier, viewValue, viewCurrency]);
   const availabilityText = heroPrice
     ? `${formatMoney(heroPrice.amount, heroPrice.currency)} · ${availabilityLabel(heroPrice.sellable, heroPrice.buyable)}`
     : overlay.anyBuyable
@@ -79,6 +92,13 @@ function PackagePage() {
       : p.slug === "paddock-club"
         ? "Contact us"
         : "Limited allocation";
+  const landingDayLabel = landingOffer ? dayLabelFor(p.slug, landingOffer.day) : null;
+  const landingListLabel = landingOffer
+    ? formatPresentment(landingOffer.quote.listUnitPrice, landingOffer.listCurrency)
+    : null;
+  const landingPaidLabel = landingOffer
+    ? formatPresentmentPaid(landingOffer.quote.listUnitPrice, landingOffer.quote.unitPrice, landingOffer.quote.percent)
+    : null;
 
   return (
     <div className="min-h-svh pb-20 md:pb-0">
@@ -121,13 +141,28 @@ function PackagePage() {
               ["Location", p.where],
               ["Race days", EVENT.dates],
               ["Format", p.hosted ? "ZK hosted" : "Official"],
-              ["Availability", availabilityText],
             ].map(([k, v]) => (
               <div key={k} className="border-b border-foreground/15 py-4 pr-4 md:border-b-0">
                 <div className="eyebrow text-muted-foreground">{k}</div>
                 <div className="mt-1.5 text-sm md:text-base">{v}</div>
               </div>
             ))}
+            <div className="border-b border-foreground/15 py-4 pr-4 md:border-b-0">
+              <div className="eyebrow text-muted-foreground">Availability</div>
+              {landingOffer && landingListLabel && landingPaidLabel && landingDayLabel ? (
+                <div className="mt-1.5 text-sm md:text-base">
+                  <div className="text-muted-foreground line-through">{landingListLabel}</div>
+                  <div>
+                    {landingPaidLabel} · {landingDayLabel}
+                  </div>
+                  <div className="text-muted-foreground">
+                    {availabilityLabel(landingOffer.sellable, landingOffer.buyable)}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-1.5 text-sm md:text-base">{availabilityText}</div>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -189,7 +224,7 @@ function PackagePage() {
 
         <aside id="enquire" className="scroll-mt-28">
           <div className="lg:sticky lg:top-28">
-            <CheckoutPanel pkg={p} overlay={overlay} checkoutEnabled={checkoutEnabled} />
+            <CheckoutPanel pkg={p} overlay={overlay} checkoutEnabled={checkoutEnabled} initialPromoCode={promoCode} />
             <div className="mt-4 border border-border bg-card p-7">
               <div className="eyebrow text-muted-foreground">Lights out in</div>
               <div className="mt-3">
@@ -270,7 +305,18 @@ function PackagePage() {
         <div className="min-w-0">
           <div className="truncate font-display text-lg font-bold uppercase">{p.name}</div>
           <div className="text-xs text-muted-foreground">
-            {heroPrice ? formatMoney(heroPrice.amount, heroPrice.currency) : p.slug === "paddock-club" ? "Contact us" : "Limited allocation"}
+            {landingOffer && landingListLabel && landingPaidLabel && landingDayLabel ? (
+              <>
+                <span className="mr-2 line-through">{landingListLabel}</span>
+                {landingPaidLabel} · {landingDayLabel}
+              </>
+            ) : heroPrice ? (
+              formatMoney(heroPrice.amount, heroPrice.currency)
+            ) : p.slug === "paddock-club" ? (
+              "Contact us"
+            ) : (
+              "Limited allocation"
+            )}
           </div>
         </div>
         <a href="#enquire" className="shrink-0 bg-primary px-5 py-3 font-display font-bold uppercase text-primary-foreground">

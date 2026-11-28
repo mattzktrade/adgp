@@ -13,8 +13,14 @@ import {
   type PackageOverlay,
 } from "@/lib/crm-catalog";
 import { PRESENTMENT_CURRENCY, presentmentPaidAed } from "@/lib/money";
-import { dayOptionsFor, type Pkg } from "@/lib/packages";
-import { applyPromoCode, normalizePromoCode, presentmentPromoLabel, type PromoQuote } from "@/lib/promo";
+import { dayLabelFor, dayOptionsFor, type Pkg } from "@/lib/packages";
+import {
+  applyPromoCode,
+  landingPromoFor,
+  normalizePromoCode,
+  presentmentPromoLabel,
+  type PromoQuote,
+} from "@/lib/promo";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_HREF, CONTACT_WHATSAPP_LABEL, PATHS } from "@/lib/site";
 import { submitAvailabilityRequest } from "@/lib/submit-enquiry";
 
@@ -29,17 +35,77 @@ function sourcePrice(day: DayAvailability | null): { amount: number; currency: s
   };
 }
 
+function checkoutStartState(slug: string, overlay: PackageOverlay, initialPromoCode?: string | null) {
+  const options = dayOptionsFor(slug);
+  const landing = landingPromoFor(initialPromoCode, slug);
+  const day = landing?.day && options.includes(landing.day) ? landing.day : options[0]!;
+  const selected = overlay.days.find((item) => item.day === day) ?? null;
+  if (!landing) {
+    return { day, promo: null as PromoQuote | null, promoInput: "", promoError: null as string | null };
+  }
+  const promoInput = landing.code;
+  if (!selected?.buyable || !selected.unitPrice) {
+    return { day, promo: null, promoInput, promoError: "This code is not valid for the selected day." };
+  }
+  const priced = sourcePrice(selected);
+  const result = applyPromoCode({
+    code: landing.code,
+    slug,
+    day,
+    unitPrice: priced.amount,
+    currency: priced.currency,
+  });
+  if (!result.ok) return { day, promo: null, promoInput, promoError: result.message };
+  return {
+    day,
+    promo: result.applied ? result : null,
+    promoInput,
+    promoError: result.applied ? null : "Enter a discount code.",
+  };
+}
+
+function dayOptionPrice(
+  slug: string,
+  dayKey: string,
+  option: DayAvailability | undefined,
+  promo: PromoQuote | null,
+): { list: string; paid: string; discounted: boolean } | null {
+  if (!option?.buyable || !(option.unitPrice > 0)) return null;
+  const priced = sourcePrice(option);
+  const list = formatPresentment(priced.amount, priced.currency);
+  if (promo?.applied && promo.code) {
+    const quoted = applyPromoCode({
+      code: promo.code,
+      slug,
+      day: dayKey,
+      unitPrice: priced.amount,
+      currency: priced.currency,
+    });
+    if (quoted.ok && quoted.applied) {
+      return {
+        list,
+        paid: formatPresentmentPaid(quoted.listUnitPrice, quoted.unitPrice, quoted.percent),
+        discounted: true,
+      };
+    }
+  }
+  return { list, paid: list, discounted: false };
+}
+
 export function CheckoutPanel({
   pkg,
   overlay,
   checkoutEnabled,
+  initialPromoCode,
 }: {
   pkg: Pkg;
   overlay: PackageOverlay;
   checkoutEnabled: boolean;
+  initialPromoCode?: string | null;
 }) {
   const dayOptions = dayOptionsFor(pkg.slug);
-  const [day, setDay] = useState(dayOptions[0]!);
+  const started = checkoutStartState(pkg.slug, overlay, initialPromoCode);
+  const [day, setDay] = useState(started.day);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -47,18 +113,21 @@ export function CheckoutPanel({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
-  const [promoInput, setPromoInput] = useState("");
-  const [promo, setPromo] = useState<PromoQuote | null>(null);
-  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState(started.promoInput);
+  const [promo, setPromo] = useState<PromoQuote | null>(started.promo);
+  const [promoError, setPromoError] = useState<string | null>(started.promoError);
 
   useEffect(() => {
-    setDay(dayOptionsFor(pkg.slug)[0]!);
+    const next = checkoutStartState(pkg.slug, overlay, initialPromoCode);
+    setDay(next.day);
     setSent(false);
     setError(null);
-    setPromoInput("");
-    setPromo(null);
-    setPromoError(null);
-  }, [pkg.slug]);
+    setPromoInput(next.promoInput);
+    setPromo(next.promo);
+    setPromoError(next.promoError);
+    // Overlay identity can change on catalog refresh; only re-seed from the URL/package.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pkg.slug, initialPromoCode]);
 
   const selected = useMemo(() => overlay.days.find((item) => item.day === day) ?? null, [overlay.days, day]);
   const guestCount = Number(guests);
@@ -274,7 +343,7 @@ export function CheckoutPanel({
                   {paidLabel ?? formatPresentment(unitPrice, displayCurrency)}
                 </div>
                 <div className="mt-2 text-sm text-muted-foreground">
-                  {canBuy ? `Per guest · ${day}` : "From, per guest"}
+                  {canBuy ? `Per guest · ${dayLabelFor(pkg.slug, day)}` : "From, per guest"}
                   {promo?.applied ? ` · ${promo.code}` : ""}
                 </div>
               </div>
@@ -290,6 +359,7 @@ export function CheckoutPanel({
             <div className="mt-7 grid grid-cols-2 gap-2">
               {dayOptions.map((d) => {
                 const option = overlay.days.find((item) => item.day === d);
+                const priced = dayOptionPrice(pkg.slug, d, option, promo);
                 return (
                   <button
                     type="button"
@@ -298,11 +368,16 @@ export function CheckoutPanel({
                     onClick={() => setDay(d)}
                     className={`border px-3 py-3 text-left transition-colors disabled:opacity-60 ${dayOptions.length === 1 ? "col-span-2" : ""} ${day === d ? "border-primary bg-primary/10 text-foreground" : "border-input text-muted-foreground hover:border-foreground/40"}`}
                   >
-                    <div className="text-sm">{d}</div>
-                    {option?.buyable && option.unitPrice > 0 ? (
-                      <div className="mt-1 font-display text-lg text-foreground">
-                        {formatPresentment(option.sourceUnitPrice ?? option.unitPrice, option.sourceCurrency || option.currency)}
-                      </div>
+                    <div className="text-sm">{dayLabelFor(pkg.slug, d)}</div>
+                    {priced ? (
+                      priced.discounted ? (
+                        <div className="mt-1">
+                          <div className="text-xs text-muted-foreground line-through">{priced.list}</div>
+                          <div className="font-display text-lg text-foreground">{priced.paid}</div>
+                        </div>
+                      ) : (
+                        <div className="mt-1 font-display text-lg text-foreground">{priced.list}</div>
+                      )
                     ) : (
                       <div className="mt-1 text-xs">{option?.reason === "sold_out" ? "Sold out" : "Contact"}</div>
                     )}
@@ -364,7 +439,7 @@ export function CheckoutPanel({
                 {limitHit && stockLimit !== null ? (
                   <div className="mt-3 border border-primary/60 bg-primary/10 p-3 text-sm" role="status">
                     <p>
-                      We only have {stockLimit} seat{stockLimit === 1 ? "" : "s"} available to book online for {day}. Need more? Contact us and we'll do our best to arrange it.
+                      We only have {stockLimit} seat{stockLimit === 1 ? "" : "s"} available to book online for {dayLabelFor(pkg.slug, day)}. Need more? Contact us and we'll do our best to arrange it.
                     </p>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                       <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
@@ -432,7 +507,7 @@ export function CheckoutPanel({
               <div className="mt-6 border border-border p-4">
                 <div className="flex items-start justify-between gap-4 text-sm">
                   <span className="text-muted-foreground">
-                    {guestCount} guest{guestCount === 1 ? "" : "s"} · {day}
+                    {guestCount} guest{guestCount === 1 ? "" : "s"} · {dayLabelFor(pkg.slug, day)}
                   </span>
                   <span className="text-right">
                     {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (

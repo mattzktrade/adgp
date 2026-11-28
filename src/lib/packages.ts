@@ -87,11 +87,11 @@ export const PACKAGES: Pkg[] = [
     where: "W Abu Dhabi · T11–14",
     headline: "Watch the race from above it",
     sub: "The only hospitality venue built over the track. The cars pass directly beneath you.",
-    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Book Friday, Saturday, Sunday or the full 4–6 December weekend with live prices on this page.",
+    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Book Friday Brunch, Saturday, Sunday or the full 4–6 December weekend with live prices on this page.",
     description:
       "Skybridge Terrace spans Yas Marina Circuit at W Abu Dhabi – Yas Island. The cars pass directly beneath you through Turns 11 to 14, with the superyachts of Yas Marina on the other side. ZK hosts this room: glass lounge, open-air terrace, chef stations and an open bar, with F1 legends and expert hosts on the floor. It is built for guests who want a venue no other seller can copy — couples, private groups and companies who want the picture of the season finale taken from above the cars.",
     bestFor: "Guests who want the only view from over the track",
-    daysLabel: "Friday, Saturday, Sunday or 3-day weekend",
+    daysLabel: "Friday Brunch, Saturday, Sunday or 3-day weekend",
     metaDescription:
       "Skybridge Terrace hospitality at Yas Marina Circuit — the only Abu Dhabi GP 2026 venue built over the track at Turns 11–14, hosted by ZK Sports. Live prices on the package page.",
     stats: [
@@ -209,7 +209,7 @@ export const PACKAGES: Pkg[] = [
     description:
       "Marsa Box sits inside the Marina Grandstand above the F2 garages — a wide-angle view of Turns 8–11 with the superyachts and the W Hotel in the same frame. ZK hosts the room: live cooking, champagne, racing simulators, DJs and Yasalam concert access. It is built for individuals and companies who want a lively hosted lounge rather than a reserved grandstand seat, and for groups who missed it when 2025 sold through.",
     bestFor: "Corporate groups who want a lively marina lounge",
-    daysLabel: "Friday, Saturday, Sunday or 3-day weekend",
+    daysLabel: "Friday Brunch, Saturday, Sunday or 3-day weekend",
     metaDescription:
       "Marsa Box hospitality at Yas Marina Circuit — a ZK-hosted lounge above the F2 garages for the 2026 Abu Dhabi Grand Prix, returning after a sold-out year. Live prices on the package page.",
     stats: [
@@ -237,7 +237,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Can I book Marsa Box by the day?",
-        a: "Yes. Friday, Saturday, Sunday or the full 3-day weekend. Official hospitality next door is typically weekend-only.",
+        a: "Yes. Friday Brunch, Saturday, Sunday or the full 3-day weekend. Official hospitality next door is typically weekend-only.",
       },
       {
         q: "How is Marsa Box different from Marina Views Brunch?",
@@ -788,10 +788,17 @@ export const PACKAGES: Pkg[] = [
 export const getPackage = (slug: string) => PACKAGES.find((p) => p.slug === slug);
 
 const FLEXIBLE_DAY_SLUGS = new Set(["skybridge-terrace", "marsa-box", "velocity-terrace"]);
+const FRIDAY_BRUNCH_SLUGS = new Set(["skybridge-terrace", "marsa-box"]);
 
 /** Skybridge, Marsa Box and Velocity Terrace can be booked by day. Every other package is the full weekend only. */
 export function dayOptionsFor(slug: string) {
   return FLEXIBLE_DAY_SLUGS.has(slug) ? ["3-day weekend", "Friday", "Saturday", "Sunday"] : ["3-day weekend"];
+}
+
+/** Customer-facing day name. CRM, Stripe and promo rules still use the internal key (`Friday`). */
+export function dayLabelFor(slug: string, day: string): string {
+  if (day === "Friday" && FRIDAY_BRUNCH_SLUGS.has(slug)) return "Friday Brunch";
+  return day;
 }
 
 export function relatedGuideFor(pkg: Pkg): { path: "/guides/paddock-club" | "/guides/yas-marina-seats" | "/compare"; label: string } {

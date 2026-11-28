@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GUIDES, SHARED_FAQS } from "@/lib/content";
-import { EVENT, PACKAGES } from "@/lib/packages";
+import { dayLabelFor, EVENT, PACKAGES } from "@/lib/packages";
 import { PATHS } from "@/lib/site";
 
 describe("catalog content for search", () => {
@@ -28,6 +28,16 @@ describe("catalog content for search", () => {
     expect(howToBuy?.lead).toMatch(/Pay online|pay by card|live-priced/i);
     expect(howToBuy?.sections.some((section) => section.body.join(" ").includes("Stripe"))).toBe(true);
     expect(SHARED_FAQS.some((faq) => faq.a.includes("current CRM price"))).toBe(true);
+  });
+
+  it("labels Friday as Friday Brunch on Skybridge and Marsa only", () => {
+    expect(dayLabelFor("skybridge-terrace", "Friday")).toBe("Friday Brunch");
+    expect(dayLabelFor("marsa-box", "Friday")).toBe("Friday Brunch");
+    expect(dayLabelFor("velocity-terrace", "Friday")).toBe("Friday");
+    expect(dayLabelFor("skybridge-terrace", "Saturday")).toBe("Saturday");
+    expect(PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace")?.daysLabel).toMatch(/Friday Brunch/);
+    expect(PACKAGES.find((pkg) => pkg.slug === "marsa-box")?.daysLabel).toMatch(/Friday Brunch/);
+    expect(PACKAGES.find((pkg) => pkg.slug === "velocity-terrace")?.daysLabel).not.toMatch(/Friday Brunch/);
   });
 
   it("does not clone the shared FAQ onto package pages", () => {

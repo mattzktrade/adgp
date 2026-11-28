@@ -54,8 +54,8 @@ const PROMOS: Record<string, PromoRule> = {
     amount: 175,
     slug: "skybridge-terrace",
     day: "Friday",
-    label: "Friday Skybridge Terrace at $175",
-    error: "MBDXBFRI is only valid on Friday Skybridge Terrace.",
+    label: "Friday Brunch Skybridge Terrace at $175",
+    error: "MBDXBFRI is only valid on Friday Brunch Skybridge Terrace.",
   },
   BMDFRI: {
     kind: "fixed",
@@ -63,8 +63,8 @@ const PROMOS: Record<string, PromoRule> = {
     amount: 175,
     slug: "marsa-box",
     day: "Friday",
-    label: "Friday Marsa Box at $175",
-    error: "BMDFRI is only valid on Friday Marsa Box.",
+    label: "Friday Brunch Marsa Box at $175",
+    error: "BMDFRI is only valid on Friday Brunch Marsa Box.",
   },
   BMFRI: {
     kind: "fixed",
@@ -72,8 +72,8 @@ const PROMOS: Record<string, PromoRule> = {
     amount: 175,
     slug: "marsa-box",
     day: "Friday",
-    label: "Friday Marsa Box at $175",
-    error: "BMFRI is only valid on Friday Marsa Box.",
+    label: "Friday Brunch Marsa Box at $175",
+    error: "BMFRI is only valid on Friday Brunch Marsa Box.",
   },
   MBDXB15: {
     kind: "percent",
@@ -93,6 +93,84 @@ const PROMOS: Record<string, PromoRule> = {
     error: "BM15 is only valid on Saturday and Sunday Marsa Box.",
   },
 };
+
+export type LandingPromo = {
+  code: string;
+  /** Internal day key when the code is locked to one day; otherwise null. */
+  day: string | null;
+};
+
+/** Read `?promo=` from a parsed search object or a raw query string. Leaves fbclid/UTM alone. */
+export function promoCodeFromSearch(search: unknown): string | undefined {
+  if (typeof search === "string") {
+    const query = search.startsWith("?") ? search.slice(1) : search;
+    const promo = new URLSearchParams(query).get("promo");
+    return promo?.trim() ? promo.trim() : undefined;
+  }
+  if (!search || typeof search !== "object") return undefined;
+  const promo = (search as Record<string, unknown>).promo;
+  if (typeof promo !== "string") return undefined;
+  const trimmed = promo.trim();
+  return trimmed || undefined;
+}
+
+/** Resolve a URL/ad code for this package. Wrong-package codes return null. */
+export function landingPromoFor(code: string | undefined | null, slug: string): LandingPromo | null {
+  const key = normalizePromoCode(code);
+  if (!key) return null;
+  const promo = PROMOS[key];
+  if (!promo) return null;
+  if (promo.kind === "fixed") {
+    if (promo.slug !== slug) return null;
+    return { code: promo.code, day: promo.day };
+  }
+  if (!promo.slugs.includes(slug)) return null;
+  return { code: promo.code, day: promo.days?.length === 1 ? promo.days[0]! : null };
+}
+
+export function quoteLandingOffer(input: {
+  code?: string | null;
+  slug: string;
+  days: Array<{
+    day: string;
+    buyable: boolean;
+    unitPrice: number;
+    sellable: number;
+    sourceUnitPrice?: number;
+    sourceCurrency?: string | null;
+    currency?: string | null;
+  }>;
+}): {
+  code: string;
+  day: string;
+  quote: PromoQuote;
+  sellable: number;
+  buyable: boolean;
+  listCurrency: string;
+} | null {
+  const landing = landingPromoFor(input.code, input.slug);
+  if (!landing?.day) return null;
+  const selected = input.days.find((item) => item.day === landing.day);
+  if (!selected?.buyable || !(selected.unitPrice > 0)) return null;
+  const amount = selected.sourceUnitPrice ?? selected.unitPrice;
+  const currency = (selected.sourceCurrency || selected.currency || "USD").trim().toUpperCase() || "USD";
+  const result = applyPromoCode({
+    code: landing.code,
+    slug: input.slug,
+    day: landing.day,
+    unitPrice: amount,
+    currency,
+  });
+  if (!result.ok || !result.applied) return null;
+  return {
+    code: landing.code,
+    day: landing.day,
+    quote: result,
+    sellable: selected.sellable,
+    buyable: selected.buyable,
+    listCurrency: currency,
+  };
+}
 
 /** Reject unknown or wrong-package codes before a seat hold is created. */
 export function promoErrorIfInvalid(
