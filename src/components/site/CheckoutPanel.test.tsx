@@ -83,6 +83,39 @@ const marsaOverlay: PackageOverlay = {
   ],
 };
 
+const velocityOverlay: PackageOverlay = {
+  slug: "velocity-terrace",
+  currency: "USD",
+  fromPrice: 495,
+  anyBuyable: true,
+  days: [
+    {
+      day: "Friday",
+      packageId: "velocity-fri",
+      name: "Friday Velocity Terrace",
+      currency: "USD",
+      unitPrice: 495,
+      sourceUnitPrice: 495,
+      sourceCurrency: "USD",
+      sellable: 12,
+      buyable: true,
+      reason: null,
+    },
+    {
+      day: "Saturday",
+      packageId: "velocity-sat",
+      name: "Saturday Velocity Terrace",
+      currency: "USD",
+      unitPrice: 495,
+      sourceUnitPrice: 495,
+      sourceCurrency: "USD",
+      sellable: 12,
+      buyable: true,
+      reason: null,
+    },
+  ],
+};
+
 describe("CheckoutPanel promo codes", () => {
   it("applies MBDXBFRI on Friday Skybridge and does not stack 15% on top", async () => {
     const pkg = getPackage("skybridge-terrace")!;
@@ -136,5 +169,58 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.getByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+  });
+
+  it("applies ZKADFRI on Friday Marsa Box at AED 650 and does not stack another code", async () => {
+    const pkg = getPackage("marsa-box")!;
+    render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled />);
+    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "ZKADFRI" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
+    expect(screen.getByText("ZKADFRI")).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.getByText(/Per guest · Friday Brunch · ZKADFRI/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "ZKADFRI BM15" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("That code isn't recognised.")).toBeInTheDocument();
+  });
+
+  it("applies ZKADFRI on Friday Velocity Terrace at AED 650", async () => {
+    const pkg = getPackage("velocity-terrace")!;
+    render(<CheckoutPanel pkg={pkg} overlay={velocityOverlay} checkoutEnabled />);
+    fireEvent.click(screen.getByRole("button", { name: /^Friday\b/i }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "zkadfri" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(/Friday Velocity Terrace at AED/)).toBeInTheDocument();
+    expect(screen.getByText("ZKADFRI")).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
+    expect(await screen.findByText("ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Velocity Terrace.")).toBeInTheDocument();
+  });
+
+  it("applies ZKADFRI from the URL on Friday Brunch Marsa Box", () => {
+    const pkg = getPackage("marsa-box")!;
+    render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled initialPromoCode="ZKADFRI" />);
+    expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveClass("border-primary");
+    expect(screen.getByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.getByText(/Per guest · Friday Brunch · ZKADFRI/)).toBeInTheDocument();
+  });
+
+  it("applies ZKADFRI from the URL on Friday Velocity Terrace", () => {
+    const pkg = getPackage("velocity-terrace")!;
+    render(
+      <CheckoutPanel pkg={pkg} overlay={velocityOverlay} checkoutEnabled initialPromoCode="ZKADFRI" />,
+    );
+    expect(screen.getByRole("button", { name: /^Friday\b/i })).toHaveClass("border-primary");
+    expect(screen.getByText(/Friday Velocity Terrace at AED/)).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.getByText(/Per guest · Friday · ZKADFRI/)).toBeInTheDocument();
   });
 });
