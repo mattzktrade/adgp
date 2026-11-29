@@ -81,14 +81,14 @@ const PROMOS: Record<string, PromoRule> = {
     kind: "fixed",
     code: "ZKADFRI",
     amount: 175,
-    slugs: ["marsa-box", "velocity-terrace"],
+    slugs: ["marsa-box", "skybridge-terrace"],
     day: "Friday",
-    label: "Friday Marsa Box or Velocity Terrace at $175",
+    label: "Friday Brunch Marsa Box or Skybridge Terrace at $175",
     labels: {
       "marsa-box": "Friday Brunch Marsa Box at $175",
-      "velocity-terrace": "Friday Velocity Terrace at $175",
+      "skybridge-terrace": "Friday Brunch Skybridge Terrace at $175",
     },
-    error: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Velocity Terrace.",
+    error: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Brunch Skybridge Terrace.",
   },
   MBDXB15: {
     kind: "percent",

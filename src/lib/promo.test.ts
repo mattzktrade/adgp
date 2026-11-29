@@ -62,7 +62,7 @@ describe("promo codes", () => {
     });
   });
 
-  it("sets Friday Marsa Box or Friday Velocity Terrace to $175 / AED 650 with ZKADFRI", () => {
+  it("sets Friday Marsa Box or Friday Skybridge Terrace to $175 / AED 650 with ZKADFRI", () => {
     const marsa = applyPromoCode({
       code: "zkadfri",
       slug: "marsa-box",
@@ -70,9 +70,9 @@ describe("promo codes", () => {
       unitPrice: 450,
       currency: "USD",
     });
-    const velocity = applyPromoCode({
+    const skybridge = applyPromoCode({
       code: "ZKADFRI",
-      slug: "velocity-terrace",
+      slug: "skybridge-terrace",
       day: "Friday",
       unitPrice: 495,
       currency: "USD",
@@ -86,14 +86,14 @@ describe("promo codes", () => {
       percent: null,
       label: "Friday Brunch Marsa Box at $175",
     });
-    expect(velocity).toMatchObject({
+    expect(skybridge).toMatchObject({
       ok: true,
       applied: true,
       code: "ZKADFRI",
       unitPrice: 175,
       savings: 320,
       percent: null,
-      label: "Friday Velocity Terrace at $175",
+      label: "Friday Brunch Skybridge Terrace at $175",
     });
     expect(usdToAed(175)).toBe(650);
     expect(presentmentPaidAed(450, 175)).toBe(650);
@@ -190,7 +190,7 @@ describe("promo codes", () => {
     expect(
       applyPromoCode({
         code: "ZKADFRI+MBDXB15",
-        slug: "velocity-terrace",
+        slug: "skybridge-terrace",
         day: "Friday",
         unitPrice: 495,
       }),
@@ -246,30 +246,30 @@ describe("promo codes", () => {
     expect(
       applyPromoCode({
         code: "ZKADFRI",
-        slug: "skybridge-terrace",
+        slug: "velocity-terrace",
         day: "Friday",
         unitPrice: 495,
       }),
     ).toMatchObject({
       ok: false,
-      message: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Velocity Terrace.",
+      message: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Brunch Skybridge Terrace.",
     });
     expect(
       applyPromoCode({ code: "ZKADFRI", slug: "marsa-box", day: "Saturday", unitPrice: 800 }),
     ).toMatchObject({
       ok: false,
-      message: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Velocity Terrace.",
+      message: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Brunch Skybridge Terrace.",
     });
     expect(
       applyPromoCode({
         code: "ZKADFRI",
-        slug: "velocity-terrace",
+        slug: "skybridge-terrace",
         day: "3-day weekend",
-        unitPrice: 2000,
+        unitPrice: 5500,
       }),
     ).toMatchObject({
       ok: false,
-      message: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Velocity Terrace.",
+      message: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Brunch Skybridge Terrace.",
     });
   });
 
@@ -321,7 +321,6 @@ describe("promo codes", () => {
   it("presents fixed-code labels in AED without changing USD math", () => {
     expect(presentmentPromoLabel("Friday Brunch Skybridge Terrace at $175")).toContain("650");
     expect(presentmentPromoLabel("Friday Brunch Marsa Box at $175")).toContain("650");
-    expect(presentmentPromoLabel("Friday Velocity Terrace at $175")).toContain("650");
     expect(usdToAed(175)).toBe(650);
     const friday = applyPromoCode({
       code: "MBDXBFRI",
@@ -357,8 +356,8 @@ describe("promo codes", () => {
     expect(landingPromoFor("BMFRI", "skybridge-terrace")).toBeNull();
     expect(landingPromoFor("MBDXB15", "skybridge-terrace")).toEqual({ code: "MBDXB15", day: null });
     expect(landingPromoFor("ZKADFRI", "marsa-box")).toEqual({ code: "ZKADFRI", day: "Friday" });
-    expect(landingPromoFor("zkadfri", "velocity-terrace")).toEqual({ code: "ZKADFRI", day: "Friday" });
-    expect(landingPromoFor("ZKADFRI", "skybridge-terrace")).toBeNull();
+    expect(landingPromoFor("zkadfri", "skybridge-terrace")).toEqual({ code: "ZKADFRI", day: "Friday" });
+    expect(landingPromoFor("ZKADFRI", "velocity-terrace")).toBeNull();
   });
 
   it("quotes Friday landing offers at $175 / AED 650", () => {
@@ -388,9 +387,9 @@ describe("promo codes", () => {
         days: [{ day: "Friday", buyable: false, unitPrice: 450, sellable: 0 }],
       }),
     ).toBeNull();
-    const velocity = quoteLandingOffer({
+    const zkadfriSkybridge = quoteLandingOffer({
       code: "ZKADFRI",
-      slug: "velocity-terrace",
+      slug: "skybridge-terrace",
       days: [
         {
           day: "Friday",
@@ -402,10 +401,10 @@ describe("promo codes", () => {
         },
       ],
     });
-    expect(velocity).toMatchObject({
+    expect(zkadfriSkybridge).toMatchObject({
       code: "ZKADFRI",
       day: "Friday",
-      quote: { applied: true, unitPrice: 175 },
+      quote: { applied: true, unitPrice: 175, label: "Friday Brunch Skybridge Terrace at $175" },
     });
     expect(
       quoteLandingOffer({
@@ -439,8 +438,8 @@ describe("promo codes", () => {
     expect(packagePromoUrl("marsa-box", "ZKADFRI")).toBe(
       "https://abudhabi.zk-sports.com/packages/marsa-box?promo=ZKADFRI",
     );
-    expect(packagePromoUrl("velocity-terrace", "zkadfri")).toBe(
-      "https://abudhabi.zk-sports.com/packages/velocity-terrace?promo=ZKADFRI",
+    expect(packagePromoUrl("skybridge-terrace", "zkadfri")).toBe(
+      "https://abudhabi.zk-sports.com/packages/skybridge-terrace?promo=ZKADFRI",
     );
   });
 });
