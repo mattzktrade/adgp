@@ -15,6 +15,7 @@ vi.mock("@/lib/submit-enquiry", () => ({
 
 import { CheckoutPanel } from "@/components/site/CheckoutPanel";
 import type { PackageOverlay } from "@/lib/crm-catalog";
+import { SATURDAY_ONLY_LIST_USD } from "@/lib/money";
 import { getPackage } from "@/lib/packages";
 
 const overlay: PackageOverlay = {
@@ -193,5 +194,36 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     expect(screen.getByText(/Per guest · Friday Brunch · ZKADFRI/)).toBeInTheDocument();
+  });
+
+  it("shows Saturday Marsa Box at AED 3,500 and still applies ZKADFRI on Friday", async () => {
+    const pkg = getPackage("marsa-box")!;
+    const saturdayListOverlay: PackageOverlay = {
+      ...marsaOverlay,
+      days: marsaOverlay.days.map((day) =>
+        day.day === "Saturday"
+          ? {
+              ...day,
+              unitPrice: SATURDAY_ONLY_LIST_USD,
+              sourceUnitPrice: SATURDAY_ONLY_LIST_USD,
+            }
+          : day,
+      ),
+    };
+    render(<CheckoutPanel pkg={pkg} overlay={saturdayListOverlay} checkoutEnabled />);
+    fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
+    expect(screen.getAllByText(/3,500/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "ZKADFRI" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
+    expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
+    expect(
+      await screen.findByText(
+        "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Brunch Skybridge Terrace.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/3,500/).length).toBeGreaterThan(0);
   });
 });
