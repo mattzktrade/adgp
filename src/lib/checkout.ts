@@ -188,7 +188,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
           slug: data.slug,
           day: data.day,
           guests: data.guests,
-          ...(quote.applied ? { unitPrice: quote.unitPrice, promoCode: quote.code } : {}),
+          ...(quote.unitPrice > 0 ? { unitPrice: quote.unitPrice } : {}),
+          ...(quote.applied ? { promoCode: quote.code } : {}),
         }),
       });
     } catch (error) {

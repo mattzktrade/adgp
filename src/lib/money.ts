@@ -6,6 +6,19 @@ export const AED_PER_USD = 3.6725;
 export const PRESENTMENT_CURRENCY = "AED";
 export const AED_PRESENTMENT_STEP = 25;
 
+/** Saturday-only Skybridge Terrace and Marsa Box public list. */
+export const SATURDAY_ONLY_LIST_AED = 3500;
+/**
+ * USD catalog amount that presents as {@link SATURDAY_ONLY_LIST_AED}
+ * after the peg and 25-dirham rounding (`953 * 3.6725` → AED 3,500).
+ */
+export const SATURDAY_ONLY_LIST_USD = 953;
+export const SATURDAY_ONLY_PRICE_SLUGS = ["skybridge-terrace", "marsa-box"] as const;
+
+export function isSaturdayOnlyWebsitePrice(slug: string, day: string): boolean {
+  return day === "Saturday" && (SATURDAY_ONLY_PRICE_SLUGS as readonly string[]).includes(slug);
+}
+
 export function roundMoney(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
