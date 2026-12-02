@@ -1,8 +1,15 @@
 /** One discount code per booking. Codes are matched after trim + uppercase; they never combine. */
 
 import { formatPresentment } from "@/lib/crm-catalog";
+import { PACKAGES } from "@/lib/packages";
 
 export const PERCENT_OFF_SLUGS = ["skybridge-terrace", "marsa-box", "velocity-terrace"] as const;
+export const F1JEM10_CODE = "F1JEM10";
+export const F1JEM10_PERCENT = 10;
+/** Every package sold on this site except Paddock Club, which is contact-only. */
+export const F1JEM10_SLUGS = PACKAGES.filter((pkg) => pkg.slug !== "paddock-club").map(
+  (pkg) => pkg.slug,
+);
 
 export type PromoQuote = {
   ok: true;
@@ -107,6 +114,14 @@ const PROMOS: Record<string, PromoRule> = {
     label: "15% off Saturday and Sunday Marsa Box",
     error: "BM15 is only valid on Saturday and Sunday Marsa Box.",
   },
+  F1JEM10: {
+    kind: "percent",
+    code: F1JEM10_CODE,
+    percent: F1JEM10_PERCENT,
+    slugs: F1JEM10_SLUGS,
+    label: "10% off",
+    error: "F1JEM10 is valid on all packages except Paddock Club.",
+  },
 };
 
 export type LandingPromo = {
@@ -130,7 +145,10 @@ export function promoCodeFromSearch(search: unknown): string | undefined {
 }
 
 /** Resolve a URL/ad code for this package. Wrong-package codes return null. */
-export function landingPromoFor(code: string | undefined | null, slug: string): LandingPromo | null {
+export function landingPromoFor(
+  code: string | undefined | null,
+  slug: string,
+): LandingPromo | null {
   const key = normalizePromoCode(code);
   if (!key) return null;
   const promo = PROMOS[key];
@@ -168,7 +186,8 @@ export function quoteLandingOffer(input: {
   const selected = input.days.find((item) => item.day === landing.day);
   if (!selected?.buyable || !(selected.unitPrice > 0)) return null;
   const amount = selected.sourceUnitPrice ?? selected.unitPrice;
-  const currency = (selected.sourceCurrency || selected.currency || "USD").trim().toUpperCase() || "USD";
+  const currency =
+    (selected.sourceCurrency || selected.currency || "USD").trim().toUpperCase() || "USD";
   const result = applyPromoCode({
     code: landing.code,
     slug: input.slug,
@@ -197,7 +216,8 @@ export function promoErrorIfInvalid(
   if (!key) return null;
   const promo = PROMOS[key];
   if (!promo) return "That code isn't recognised.";
-  if (promo.kind === "fixed" && (!promo.slugs.includes(slug) || day !== promo.day)) return promo.error;
+  if (promo.kind === "fixed" && (!promo.slugs.includes(slug) || day !== promo.day))
+    return promo.error;
   if (promo.kind === "percent") {
     if (!promo.slugs.includes(slug)) return promo.error;
     if (promo.days && !promo.days.includes(day)) return promo.error;
@@ -243,7 +263,9 @@ function unchanged(listUnitPrice: number): PromoQuote {
 /** Customer-facing promo copy. Math stays USD; dollar amounts are shown in AED. */
 export function presentmentPromoLabel(label: string | null): string | null {
   if (!label) return label;
-  return label.replace(/\$([0-9]+(?:\.[0-9]+)?)/g, (_match, raw: string) => formatPresentment(Number(raw), "USD"));
+  return label.replace(/\$([0-9]+(?:\.[0-9]+)?)/g, (_match, raw: string) =>
+    formatPresentment(Number(raw), "USD"),
+  );
 }
 
 /**
