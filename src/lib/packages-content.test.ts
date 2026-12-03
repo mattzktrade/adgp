@@ -26,7 +26,9 @@ describe("catalog content for search", () => {
   it("tells people they can pay on the package page", () => {
     const howToBuy = GUIDES.find((guide) => guide.path === PATHS.howToBuy);
     expect(howToBuy?.lead).toMatch(/Pay online|pay by card|live-priced/i);
-    expect(howToBuy?.sections.some((section) => section.body.join(" ").includes("Stripe"))).toBe(true);
+    expect(howToBuy?.sections.some((section) => section.body.join(" ").includes("Stripe"))).toBe(
+      true,
+    );
     expect(SHARED_FAQS.some((faq) => faq.a.includes("current CRM price"))).toBe(true);
   });
 
@@ -35,9 +37,16 @@ describe("catalog content for search", () => {
     expect(dayLabelFor("marsa-box", "Friday")).toBe("Friday Brunch");
     expect(dayLabelFor("velocity-terrace", "Friday")).toBe("Friday");
     expect(dayLabelFor("skybridge-terrace", "Saturday")).toBe("Saturday");
-    expect(PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace")?.daysLabel).toMatch(/Friday Brunch/);
-    expect(PACKAGES.find((pkg) => pkg.slug === "marsa-box")?.daysLabel).toMatch(/Friday Brunch/);
-    expect(PACKAGES.find((pkg) => pkg.slug === "velocity-terrace")?.daysLabel).not.toMatch(/Friday Brunch/);
+    expect(PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace")?.daysLabel).toMatch(
+      /Friday Brunch/,
+    );
+    expect(PACKAGES.find((pkg) => pkg.slug === "marsa-box")?.daysLabel).toMatch(
+      /Saturday available/,
+    );
+    expect(PACKAGES.find((pkg) => pkg.slug === "marsa-box")?.daysLabel).toMatch(/sold out/i);
+    expect(PACKAGES.find((pkg) => pkg.slug === "velocity-terrace")?.daysLabel).not.toMatch(
+      /Friday Brunch/,
+    );
   });
 
   it("does not clone the shared FAQ onto package pages", () => {

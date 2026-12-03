@@ -205,11 +205,11 @@ export const PACKAGES: Pkg[] = [
     where: "Marina Grandstand · T8–11",
     headline: "Returning after a sold-out year",
     sub: "A covered lounge above the F2 garages — the track, the superyachts and the iconic W Hotel.",
-    lead: "Marsa Box is ZK Sports & Entertainment’s covered lounge above the F2 garages at the Marina Grandstand, looking over Turns 8–11, Yas Marina and the W Hotel. It returns for the 2026 Abu Dhabi Grand Prix after a sold-out year and can be booked by day or as a 4–6 December weekend.",
+    lead: "Marsa Box is ZK Sports & Entertainment’s covered lounge above the F2 garages at the Marina Grandstand, looking over Turns 8–11, Yas Marina and the W Hotel. Saturday is available to book online; Friday Brunch, Sunday and the 3-day weekend are sold out.",
     description:
       "Marsa Box sits inside the Marina Grandstand above the F2 garages — a wide-angle view of Turns 8–11 with the superyachts and the W Hotel in the same frame. ZK hosts the room: live cooking, champagne, racing simulators, DJs and Yasalam concert access. It is built for individuals and companies who want a lively hosted lounge rather than a reserved grandstand seat, and for groups who missed it when 2025 sold through.",
     bestFor: "Corporate groups who want a lively marina lounge",
-    daysLabel: "Friday Brunch, Saturday, Sunday or 3-day weekend",
+    daysLabel: "Saturday available · Friday, Sunday and 3-day sold out",
     metaDescription:
       "Marsa Box hospitality at Yas Marina Circuit — a ZK-hosted lounge above the F2 garages for the 2026 Abu Dhabi Grand Prix, returning after a sold-out year. Live prices on the package page.",
     stats: [
@@ -237,7 +237,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Can I book Marsa Box by the day?",
-        a: "Yes. Friday Brunch, Saturday, Sunday or the full 3-day weekend. Official hospitality next door is typically weekend-only.",
+        a: "Saturday is available to book online. Friday Brunch, Sunday and the 3-day weekend are sold out — message us if you want a waitlist.",
       },
       {
         q: "How is Marsa Box different from Marina Views Brunch?",
@@ -727,9 +727,7 @@ export const PACKAGES: Pkg[] = [
       },
     ],
     image: media("/north grandstand/ADGP_Web_North_1920x694px_V2.jpg"),
-    gallery: [
-      media("/north grandstand/ADGP_Web_North_1920x694px_V2.jpg"),
-    ],
+    gallery: [media("/north grandstand/ADGP_Web_North_1920x694px_V2.jpg")],
     pin: { x: 1533, y: 113 },
   },
   {
@@ -792,7 +790,9 @@ const FRIDAY_BRUNCH_SLUGS = new Set(["skybridge-terrace", "marsa-box"]);
 
 /** Skybridge, Marsa Box and Velocity Terrace can be booked by day. Every other package is the full weekend only. */
 export function dayOptionsFor(slug: string) {
-  return FLEXIBLE_DAY_SLUGS.has(slug) ? ["3-day weekend", "Friday", "Saturday", "Sunday"] : ["3-day weekend"];
+  return FLEXIBLE_DAY_SLUGS.has(slug)
+    ? ["3-day weekend", "Friday", "Saturday", "Sunday"]
+    : ["3-day weekend"];
 }
 
 /** Customer-facing day name. CRM, Stripe and promo rules still use the internal key (`Friday`). */
@@ -801,9 +801,18 @@ export function dayLabelFor(slug: string, day: string): string {
   return day;
 }
 
-export function relatedGuideFor(pkg: Pkg): { path: "/guides/paddock-club" | "/guides/yas-marina-seats" | "/compare"; label: string } {
-  if (pkg.slug === "paddock-club") return { path: "/guides/paddock-club", label: "Paddock Club guide" };
-  if (pkg.tier === "grandstand" || pkg.slug === "south-club" || pkg.slug === "club-58" || pkg.slug === "marina-views-brunch") {
+export function relatedGuideFor(pkg: Pkg): {
+  path: "/guides/paddock-club" | "/guides/yas-marina-seats" | "/compare";
+  label: string;
+} {
+  if (pkg.slug === "paddock-club")
+    return { path: "/guides/paddock-club", label: "Paddock Club guide" };
+  if (
+    pkg.tier === "grandstand" ||
+    pkg.slug === "south-club" ||
+    pkg.slug === "club-58" ||
+    pkg.slug === "marina-views-brunch"
+  ) {
     return { path: "/guides/yas-marina-seats", label: "Yas Marina seating guide" };
   }
   return { path: "/compare", label: "Compare hospitality" };
