@@ -32,18 +32,6 @@ export function normalizePromoCode(raw: string | undefined | null): string {
   return (raw ?? "").trim().toUpperCase();
 }
 
-type FixedPromo = {
-  kind: "fixed";
-  code: string;
-  amount: number;
-  slugs: readonly string[];
-  day: string;
-  label: string;
-  /** Package-specific copy when one code covers more than one lounge. */
-  labels?: Readonly<Record<string, string>>;
-  error: string;
-};
-
 type PercentPromo = {
   kind: "percent";
   code: string;
@@ -54,49 +42,7 @@ type PercentPromo = {
   error: string;
 };
 
-type PromoRule = FixedPromo | PercentPromo;
-
-const PROMOS: Record<string, PromoRule> = {
-  MBDXBFRI: {
-    kind: "fixed",
-    code: "MBDXBFRI",
-    amount: 175,
-    slugs: ["skybridge-terrace"],
-    day: "Friday",
-    label: "Friday Brunch Skybridge Terrace at $175",
-    error: "MBDXBFRI is only valid on Friday Brunch Skybridge Terrace.",
-  },
-  BMDFRI: {
-    kind: "fixed",
-    code: "BMDFRI",
-    amount: 175,
-    slugs: ["marsa-box"],
-    day: "Friday",
-    label: "Friday Brunch Marsa Box at $175",
-    error: "BMDFRI is only valid on Friday Brunch Marsa Box.",
-  },
-  BMFRI: {
-    kind: "fixed",
-    code: "BMFRI",
-    amount: 175,
-    slugs: ["marsa-box"],
-    day: "Friday",
-    label: "Friday Brunch Marsa Box at $175",
-    error: "BMFRI is only valid on Friday Brunch Marsa Box.",
-  },
-  ZKADFRI: {
-    kind: "fixed",
-    code: "ZKADFRI",
-    amount: 175,
-    slugs: ["marsa-box", "skybridge-terrace"],
-    day: "Friday",
-    label: "Friday Brunch Marsa Box or Skybridge Terrace at $175",
-    labels: {
-      "marsa-box": "Friday Brunch Marsa Box at $175",
-      "skybridge-terrace": "Friday Brunch Skybridge Terrace at $175",
-    },
-    error: "ZKADFRI is only valid on Friday Brunch Marsa Box and Friday Brunch Skybridge Terrace.",
-  },
+const PROMOS: Record<string, PercentPromo> = {
   MBDXB15: {
     kind: "percent",
     code: "MBDXB15",
@@ -153,10 +99,6 @@ export function landingPromoFor(
   if (!key) return null;
   const promo = PROMOS[key];
   if (!promo) return null;
-  if (promo.kind === "fixed") {
-    if (!promo.slugs.includes(slug)) return null;
-    return { code: promo.code, day: promo.day };
-  }
   if (!promo.slugs.includes(slug)) return null;
   return { code: promo.code, day: promo.days?.length === 1 ? promo.days[0]! : null };
 }
@@ -216,12 +158,8 @@ export function promoErrorIfInvalid(
   if (!key) return null;
   const promo = PROMOS[key];
   if (!promo) return "That code isn't recognised.";
-  if (promo.kind === "fixed" && (!promo.slugs.includes(slug) || day !== promo.day))
-    return promo.error;
-  if (promo.kind === "percent") {
-    if (!promo.slugs.includes(slug)) return promo.error;
-    if (promo.days && !promo.days.includes(day)) return promo.error;
-  }
+  if (!promo.slugs.includes(slug)) return promo.error;
+  if (promo.days && !promo.days.includes(day)) return promo.error;
   return null;
 }
 
@@ -270,7 +208,6 @@ export function presentmentPromoLabel(label: string | null): string | null {
 
 /**
  * Apply at most one code to a catalog unit price.
- * Fixed-price offers are USD and never raise the price.
  */
 export function applyPromoCode(input: {
   code?: string | null;
@@ -289,17 +226,6 @@ export function applyPromoCode(input: {
   const list = input.unitPrice;
   if (!(list > 0) || !Number.isFinite(list)) {
     return { ok: false, message: "This code does not reduce the price on this package." };
-  }
-
-  if (promo.kind === "fixed") {
-    const currency = (input.currency || "USD").trim().toUpperCase();
-    if (currency && currency !== "USD") {
-      return { ok: false, message: "This code is only valid on USD prices." };
-    }
-    if (list <= promo.amount) {
-      return { ok: false, message: "This code does not reduce the price on this package." };
-    }
-    return quote(list, promo.amount, promo.code, promo.labels?.[input.slug] ?? promo.label);
   }
 
   const paid = roundMoney(list * (1 - promo.percent / 100));

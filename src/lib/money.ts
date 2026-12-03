@@ -59,7 +59,6 @@ export function usdToAed(amount: number): number {
 /**
  * Amount the guest pays in AED. Percent-off is taken from the rounded list
  * price on screen so 15% of AED 1,825 is 1,551.25 — not USD 15% converted.
- * Fixed USD promos still convert with the peg ($175 → AED 650).
  */
 export function presentmentPaidAed(
   listUsd: number,

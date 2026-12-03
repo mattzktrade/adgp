@@ -87,11 +87,11 @@ export const PACKAGES: Pkg[] = [
     where: "W Abu Dhabi · T11–14",
     headline: "Watch the race from above it",
     sub: "The only hospitality venue built over the track. The cars pass directly beneath you.",
-    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Book Friday Brunch, Saturday, Sunday or the full 4–6 December weekend with live prices on this page.",
+    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Saturday and the 3-day weekend are available to book online; Friday Brunch and Sunday are sold out.",
     description:
       "Skybridge Terrace spans Yas Marina Circuit at W Abu Dhabi – Yas Island. The cars pass directly beneath you through Turns 11 to 14, with the superyachts of Yas Marina on the other side. ZK hosts this room: glass lounge, open-air terrace, chef stations and an open bar, with F1 legends and expert hosts on the floor. It is built for guests who want a venue no other seller can copy — couples, private groups and companies who want the picture of the season finale taken from above the cars.",
     bestFor: "Guests who want the only view from over the track",
-    daysLabel: "Friday Brunch, Saturday, Sunday or 3-day weekend",
+    daysLabel: "Saturday and 3-day available · Friday and Sunday sold out",
     metaDescription:
       "Skybridge Terrace hospitality at Yas Marina Circuit — the only Abu Dhabi GP 2026 venue built over the track at Turns 11–14, hosted by ZK Sports. Live prices on the package page.",
     stats: [
