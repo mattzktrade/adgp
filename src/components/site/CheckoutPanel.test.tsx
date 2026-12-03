@@ -353,4 +353,28 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
   });
+
+  it("marks South Club sold out with no checkout field", () => {
+    const pkg = getPackage("south-club")!;
+    const overlay = overlayForSlug(
+      [
+        {
+          slug: "south-club",
+          day: "3-day weekend",
+          packageId: "abudhabi-south-club-2026",
+          name: "3 Day South Club",
+          currency: "USD",
+          unitPrice: 1200,
+          sellable: 8,
+          buyable: true,
+          reason: null,
+        },
+      ],
+      "south-club",
+    );
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
+    expect(screen.getByText(WEBSITE_SOLD_OUT_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
+  });
 });

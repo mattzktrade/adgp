@@ -47,6 +47,10 @@ describe("catalog content for search", () => {
       /Saturday available/,
     );
     expect(PACKAGES.find((pkg) => pkg.slug === "marsa-box")?.daysLabel).toMatch(/sold out/i);
+    expect(PACKAGES.find((pkg) => pkg.slug === "south-club")?.daysLabel).toMatch(/sold out/i);
+    expect(PACKAGES.find((pkg) => pkg.slug === "south-grandstand")?.daysLabel).not.toMatch(
+      /sold out/i,
+    );
     expect(PACKAGES.find((pkg) => pkg.slug === "velocity-terrace")?.daysLabel).not.toMatch(
       /Friday Brunch/,
     );
