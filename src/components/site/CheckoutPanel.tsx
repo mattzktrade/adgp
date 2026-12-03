@@ -9,6 +9,7 @@ import {
   availabilityLabel,
   formatPresentment,
   formatPresentmentPaid,
+  WEBSITE_SOLD_OUT_MESSAGE,
   type DayAvailability,
   type PackageOverlay,
 } from "@/lib/crm-catalog";
@@ -35,17 +36,35 @@ function sourcePrice(day: DayAvailability | null): { amount: number; currency: s
   };
 }
 
-function checkoutStartState(slug: string, overlay: PackageOverlay, initialPromoCode?: string | null) {
+function checkoutStartState(
+  slug: string,
+  overlay: PackageOverlay,
+  initialPromoCode?: string | null,
+) {
   const options = dayOptionsFor(slug);
   const landing = landingPromoFor(initialPromoCode, slug);
-  const day = landing?.day && options.includes(landing.day) ? landing.day : options[0]!;
+  const firstBuyable =
+    options.find((dayKey) =>
+      overlay.days.some((item) => item.day === dayKey && item.buyable && item.unitPrice > 0),
+    ) ?? options[0]!;
+  const day = landing?.day && options.includes(landing.day) ? landing.day : firstBuyable;
   const selected = overlay.days.find((item) => item.day === day) ?? null;
   if (!landing) {
-    return { day, promo: null as PromoQuote | null, promoInput: "", promoError: null as string | null };
+    return {
+      day,
+      promo: null as PromoQuote | null,
+      promoInput: "",
+      promoError: null as string | null,
+    };
   }
   const promoInput = landing.code;
   if (!selected?.buyable || !selected.unitPrice) {
-    return { day, promo: null, promoInput, promoError: "This code is not valid for the selected day." };
+    return {
+      day,
+      promo: null,
+      promoInput,
+      promoError: "This code is not valid for the selected day.",
+    };
   }
   const priced = sourcePrice(selected);
   const result = applyPromoCode({
@@ -129,17 +148,22 @@ export function CheckoutPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pkg.slug, initialPromoCode]);
 
-  const selected = useMemo(() => overlay.days.find((item) => item.day === day) ?? null, [overlay.days, day]);
+  const selected = useMemo(
+    () => overlay.days.find((item) => item.day === day) ?? null,
+    [overlay.days, day],
+  );
   const guestCount = Number(guests);
   const canBuy = checkoutEnabled && Boolean(selected?.buyable) && pkg.slug !== "paddock-club";
   const soldOut = Boolean(selected && !selected.buyable && selected.reason === "sold_out");
   const sourced = sourcePrice(selected);
   const listUnitPrice = selected?.buyable ? sourced.amount : overlay.fromPrice;
-  const listCurrency = selected?.buyable ? sourced.currency : overlay.days[0]?.sourceCurrency || overlay.currency;
+  const listCurrency = selected?.buyable ? sourced.currency : overlay.currency;
   const validGuests = Number.isInteger(guestCount) && guestCount > 0;
   const chargedUnitPrice = promo?.applied ? promo.unitPrice : listUnitPrice;
-  const listTotal = selected?.buyable && validGuests && listUnitPrice ? listUnitPrice * guestCount : null;
-  const total = selected?.buyable && validGuests && chargedUnitPrice ? chargedUnitPrice * guestCount : null;
+  const listTotal =
+    selected?.buyable && validGuests && listUnitPrice ? listUnitPrice * guestCount : null;
+  const total =
+    selected?.buyable && validGuests && chargedUnitPrice ? chargedUnitPrice * guestCount : null;
   const unitPrice = chargedUnitPrice;
   const displayCurrency = listCurrency;
   const paidLabel =
@@ -182,7 +206,17 @@ export function CheckoutPanel({
     }
     setPromo(result.applied ? result : null);
     setPromoError(null);
-  }, [day, pkg.slug, promo?.code, selected?.buyable, selected?.unitPrice, selected?.sourceUnitPrice, selected?.sourceCurrency, selected?.currency]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    day,
+    pkg.slug,
+    promo?.code,
+    selected?.buyable,
+    selected?.unitPrice,
+    selected?.sourceUnitPrice,
+    selected?.sourceCurrency,
+    selected?.currency,
+  ]);
 
   const applyTypedPromo = () => {
     if (!selected?.buyable || !selected.unitPrice) {
@@ -234,7 +268,9 @@ export function CheckoutPanel({
       <div className="p-7">
         {sent ? (
           <div className="py-10">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-xl text-primary-foreground">✓</div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-xl text-primary-foreground">
+              ✓
+            </div>
             <div className="display mt-6 text-4xl">Request received</div>
             <p className="mt-3 text-muted-foreground">
               A ZK hospitality consultant will be in touch shortly with availability for {pkg.name}.
@@ -279,7 +315,8 @@ export function CheckoutPanel({
                   }
                   const listEach = sourcePrice(selected).amount;
                   const payEach = checkoutPromo?.applied ? checkoutPromo.unitPrice : listEach;
-                  const payAed = presentmentPaidAed(listEach, payEach, checkoutPromo?.percent) * guestCount;
+                  const payAed =
+                    presentmentPaidAed(listEach, payEach, checkoutPromo?.percent) * guestCount;
                   trackBeginCheckout({
                     packageName: pkg.name,
                     day,
@@ -306,7 +343,9 @@ export function CheckoutPanel({
                   return;
                 }
                 if (checkoutEnabled) {
-                  setError("This package is arranged with a consultant. Email or WhatsApp us and we will confirm what is left.");
+                  setError(
+                    "This package is arranged with a consultant. Email or WhatsApp us and we will confirm what is left.",
+                  );
                   return;
                 }
                 const result = await submitAvailabilityRequest({
@@ -323,7 +362,12 @@ export function CheckoutPanel({
                   setError(result.message);
                   return;
                 }
-                trackGenerateLead({ packageName: pkg.name, day, guests: guestCount, currency: PRESENTMENT_CURRENCY });
+                trackGenerateLead({
+                  packageName: pkg.name,
+                  day,
+                  guests: guestCount,
+                  currency: PRESENTMENT_CURRENCY,
+                });
                 setSent(true);
               } catch {
                 setError("We couldn't send that just now. Please try again in a moment.");
@@ -332,28 +376,36 @@ export function CheckoutPanel({
               }
             }}
           >
-            <div className="eyebrow text-muted-foreground">{canBuy ? "Buy your seats" : soldOut ? "Sold out" : "Get in touch"}</div>
+            <div className="eyebrow text-muted-foreground">
+              {canBuy ? "Buy your seats" : soldOut ? "Sold out" : "Get in touch"}
+            </div>
             <div className="display mt-2 text-3xl">{pkg.name}</div>
-            {unitPrice ? (
+            {canBuy && unitPrice ? (
               <div className="mt-5">
                 {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (
-                  <div className="text-lg text-muted-foreground line-through">{formatPresentment(listUnitPrice, displayCurrency)}</div>
+                  <div className="text-lg text-muted-foreground line-through">
+                    {formatPresentment(listUnitPrice, displayCurrency)}
+                  </div>
                 ) : null}
                 <div className="font-display text-5xl leading-none">
                   {paidLabel ?? formatPresentment(unitPrice, displayCurrency)}
                 </div>
                 <div className="mt-2 text-sm text-muted-foreground">
-                  {canBuy ? `Per guest · ${dayLabelFor(pkg.slug, day)}` : "From, per guest"}
+                  {`Per guest · ${dayLabelFor(pkg.slug, day)}`}
                   {promo?.applied ? ` · ${promo.code}` : ""}
                 </div>
               </div>
             ) : (
               <div className="mt-3 text-sm text-muted-foreground">
-                {soldOut ? "This day is sold out" : "Live allocation · contact us for Paddock Club and sold-out dates"}
+                {soldOut
+                  ? "This day is sold out"
+                  : "Live allocation · contact us for Paddock Club and sold-out dates"}
               </div>
             )}
             {selected ? (
-              <div className="mt-2 text-sm text-muted-foreground">{availabilityLabel(selected.sellable, selected.buyable)}</div>
+              <div className="mt-2 text-sm text-muted-foreground">
+                {availabilityLabel(selected.sellable, selected.buyable)}
+              </div>
             ) : null}
 
             <div className="mt-7 grid grid-cols-2 gap-2">
@@ -372,14 +424,20 @@ export function CheckoutPanel({
                     {priced ? (
                       priced.discounted ? (
                         <div className="mt-1">
-                          <div className="text-xs text-muted-foreground line-through">{priced.list}</div>
+                          <div className="text-xs text-muted-foreground line-through">
+                            {priced.list}
+                          </div>
                           <div className="font-display text-lg text-foreground">{priced.paid}</div>
                         </div>
                       ) : (
-                        <div className="mt-1 font-display text-lg text-foreground">{priced.list}</div>
+                        <div className="mt-1 font-display text-lg text-foreground">
+                          {priced.list}
+                        </div>
                       )
                     ) : (
-                      <div className="mt-1 text-xs">{option?.reason === "sold_out" ? "Sold out" : "Contact"}</div>
+                      <div className="mt-1 text-xs">
+                        {option?.reason === "sold_out" ? "Sold out" : "Contact"}
+                      </div>
                     )}
                   </button>
                 );
@@ -388,12 +446,36 @@ export function CheckoutPanel({
 
             {canBuy || !checkoutEnabled ? (
               <div className="mt-4 space-y-1">
-                <input required name="fullName" autoComplete="name" placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={field} />
-                <input required type="email" name="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
-                <PhoneField disabled={pending} fieldClassName={field} value={phone} onChange={setPhone} />
+                <input
+                  required
+                  name="fullName"
+                  autoComplete="name"
+                  placeholder="Full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className={field}
+                />
+                <input
+                  required
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={field}
+                />
+                <PhoneField
+                  disabled={pending}
+                  fieldClassName={field}
+                  value={phone}
+                  onChange={setPhone}
+                />
                 <div className="flex items-end justify-between gap-4 border-b border-input py-3">
                   <div>
-                    <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Guests</div>
+                    <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                      Guests
+                    </div>
                     <div className="mt-1 text-sm text-muted-foreground">How many people</div>
                   </div>
                   <div className="flex items-center gap-3">
@@ -427,7 +509,9 @@ export function CheckoutPanel({
                     />
                     <button
                       type="button"
-                      disabled={pending || guestCount >= 200 || (limitHit && guestCount >= maxGuests)}
+                      disabled={
+                        pending || guestCount >= 200 || (limitHit && guestCount >= maxGuests)
+                      }
                       onClick={() => changeGuests(guestCount + 1)}
                       className="flex h-9 w-9 items-center justify-center border border-input text-lg disabled:opacity-40"
                       aria-label="More guests"
@@ -437,15 +521,25 @@ export function CheckoutPanel({
                   </div>
                 </div>
                 {limitHit && stockLimit !== null ? (
-                  <div className="mt-3 border border-primary/60 bg-primary/10 p-3 text-sm" role="status">
+                  <div
+                    className="mt-3 border border-primary/60 bg-primary/10 p-3 text-sm"
+                    role="status"
+                  >
                     <p>
-                      We only have {stockLimit} seat{stockLimit === 1 ? "" : "s"} available to book online for {dayLabelFor(pkg.slug, day)}. Need more? Contact us and we'll do our best to arrange it.
+                      We only have {stockLimit} seat{stockLimit === 1 ? "" : "s"} available to book
+                      online for {dayLabelFor(pkg.slug, day)}. Need more? Contact us and we'll do
+                      our best to arrange it.
                     </p>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                       <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
                         {CONTACT_EMAIL}
                       </a>
-                      <a href={CONTACT_WHATSAPP_HREF} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                      <a
+                        href={CONTACT_WHATSAPP_HREF}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-4"
+                      >
                         WhatsApp {CONTACT_WHATSAPP_LABEL}
                       </a>
                     </div>
@@ -457,9 +551,16 @@ export function CheckoutPanel({
                       <div className="flex items-start justify-between gap-4 border border-primary/60 bg-primary/10 p-3">
                         <div>
                           <div className="font-display text-lg leading-none">{promo.code}</div>
-                          <p className="mt-1 text-sm text-muted-foreground">{presentmentPromoLabel(promo.label)}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {presentmentPromoLabel(promo.label)}
+                          </p>
                         </div>
-                        <button type="button" disabled={pending} onClick={clearPromo} className="text-sm underline underline-offset-4">
+                        <button
+                          type="button"
+                          disabled={pending}
+                          onClick={clearPromo}
+                          className="text-sm underline underline-offset-4"
+                        >
                           Remove
                         </button>
                       </div>
@@ -511,7 +612,9 @@ export function CheckoutPanel({
                   </span>
                   <span className="text-right">
                     {promo?.applied && listUnitPrice && listUnitPrice !== unitPrice ? (
-                      <span className="mr-2 text-muted-foreground line-through">{formatPresentment(listUnitPrice, displayCurrency)}</span>
+                      <span className="mr-2 text-muted-foreground line-through">
+                        {formatPresentment(listUnitPrice, displayCurrency)}
+                      </span>
                     ) : null}
                     {paidLabel ?? formatPresentment(unitPrice || 0, displayCurrency)} each
                   </span>
@@ -520,7 +623,9 @@ export function CheckoutPanel({
                   <span className="eyebrow text-muted-foreground">Total to pay</span>
                   <span className="text-right">
                     {promo?.applied && listTotal && listTotal !== total ? (
-                      <span className="mr-2 text-lg text-muted-foreground line-through">{formatPresentment(listTotal, displayCurrency)}</span>
+                      <span className="mr-2 text-lg text-muted-foreground line-through">
+                        {formatPresentment(listTotal, displayCurrency)}
+                      </span>
                     ) : null}
                     <span className="font-display text-3xl leading-none">
                       {totalLabel ?? formatPresentment(total, displayCurrency)}
@@ -546,7 +651,7 @@ export function CheckoutPanel({
             ) : checkoutEnabled ? (
               <p className="mt-7 text-sm text-muted-foreground">
                 {soldOut
-                  ? "This allocation is gone. Message us if you want a waitlist or another day."
+                  ? WEBSITE_SOLD_OUT_MESSAGE
                   : "This package is arranged with a consultant. Email or WhatsApp us and we will confirm what is left."}
               </p>
             ) : (

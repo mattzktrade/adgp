@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Countdown, Eyebrow, Footer, Nav, Reveal } from "@/components/site/parts";
 import { CredentialBadges } from "@/components/site/CredentialBadges";
 import { CircuitMap } from "@/components/site/CircuitMap";
-import { formatMoney, type PackageOverlay } from "@/lib/crm-catalog";
+import { publicPriceCaption, type PackageOverlay } from "@/lib/crm-catalog";
 import { loadListingStorefront } from "@/lib/storefront";
 import { EVENT, PACKAGES, TIERS, type Pkg, type Tier } from "@/lib/packages";
 import { breadcrumbJsonLd, eventJsonLd, pageHead } from "@/lib/seo";
@@ -46,7 +46,12 @@ function Hero() {
   useEffect(() => {
     const t = () =>
       setTime(
-        new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date()),
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Dubai",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).format(new Date()),
       );
     t();
     const i = setInterval(t, 1000);
@@ -55,7 +60,11 @@ function Hero() {
   return (
     <section className="grain relative isolate">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <img src={HERO_STILL} alt={BRAND.defaultOgAlt} className="absolute inset-0 h-full w-full scale-105 object-cover object-[72%_center] md:object-center" />
+        <img
+          src={HERO_STILL}
+          alt={BRAND.defaultOgAlt}
+          className="absolute inset-0 h-full w-full scale-105 object-cover object-[72%_center] md:object-center"
+        />
         <div className="veil absolute inset-0" />
         <div className="veil-side absolute inset-0" />
         <div className="scanlines absolute inset-0 opacity-60" />
@@ -77,10 +86,15 @@ function Hero() {
         <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="min-w-0 max-w-xl animate-rise [animation-delay:400ms]">
             <p className="text-base leading-relaxed text-foreground/85 md:hidden">
-              Official hospitality and tickets at {EVENT.circuit}, {EVENT.raceWeekend}. Paddock Club™, ZK lounges and grandstands from an authorised onseller.
+              Official hospitality and tickets at {EVENT.circuit}, {EVENT.raceWeekend}. Paddock
+              Club™, ZK lounges and grandstands from an authorised onseller.
             </p>
             <p className="hidden text-base leading-relaxed text-foreground/85 md:block md:text-lg">
-              {BRAND.legalName} sells official {EVENT.name} hospitality and tickets at {EVENT.circuit}. Race weekend {EVENT.raceWeekend}; Fanzone and concerts from {EVENT.fanOpens}. Ten venues — F1® Paddock Club™, ZK-hosted lounges and grandstands — from an authorised distributor and official onseller. Live prices on the package pages; we reply to questions within {BRAND.responseTime}.
+              {BRAND.legalName} sells official {EVENT.name} hospitality and tickets at{" "}
+              {EVENT.circuit}. Race weekend {EVENT.raceWeekend}; Fanzone and concerts from{" "}
+              {EVENT.fanOpens}. Ten venues — F1® Paddock Club™, ZK-hosted lounges and grandstands —
+              from an authorised distributor and official onseller. Live prices on the package
+              pages; we reply to questions within {BRAND.responseTime}.
             </p>
             <p className="mt-4 text-sm text-muted-foreground">{BRAND.credentials}</p>
             <div className="mt-7 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap">
@@ -99,7 +113,9 @@ function Hero() {
             </div>
           </div>
           <div className="min-w-0 animate-rise [animation-delay:600ms]">
-            <div className="eyebrow mb-3 max-w-full text-muted-foreground">Lights out · {EVENT.lightsOutLabel}</div>
+            <div className="eyebrow mb-3 max-w-full text-muted-foreground">
+              Lights out · {EVENT.lightsOutLabel}
+            </div>
             <Countdown />
           </div>
         </div>
@@ -151,17 +167,24 @@ function Race() {
         <div className="md:col-span-6 md:col-start-7">
           <Reveal delay={100}>
             <p className="text-xl leading-relaxed md:text-2xl">
-              The season finale starts in the desert sun and finishes under floodlights, as the sky over Yas Island burns from amber to midnight blue.
+              The season finale starts in the desert sun and finishes under floodlights, as the sky
+              over Yas Island burns from amber to midnight blue.
             </p>
             <p className="mt-6 text-muted-foreground md:text-lg">
-              It's where championships are settled, where drivers say goodbye, and where the after-parties last longer than the race. Superyachts line the marina, the W Hotel glows over the track, and the whole paddock comes out for one last weekend.
+              It's where championships are settled, where drivers say goodbye, and where the
+              after-parties last longer than the race. Superyachts line the marina, the W Hotel
+              glows over the track, and the whole paddock comes out for one last weekend.
             </p>
           </Reveal>
         </div>
       </div>
       <div className="relative mx-auto mt-20 grid max-w-[1600px] grid-cols-2 border-t border-border px-5 md:mt-28 md:grid-cols-4 md:px-10">
         {STATS.map(([n, l], i) => (
-          <Reveal key={l} delay={i * 80} className="border-b border-border py-8 pr-4 md:border-b-0 md:border-r md:py-10 md:pl-6 md:last:border-r-0 md:first:pl-0">
+          <Reveal
+            key={l}
+            delay={i * 80}
+            className="border-b border-border py-8 pr-4 md:border-b-0 md:border-r md:py-10 md:pl-6 md:last:border-r-0 md:first:pl-0"
+          >
             <div className="display text-[clamp(2.5rem,6vw,6rem)]">{n}</div>
             <div className="eyebrow mt-3 text-muted-foreground">{l}</div>
           </Reveal>
@@ -185,7 +208,8 @@ function CircuitExplorer() {
             </h2>
           </div>
           <p className="max-w-sm text-muted-foreground">
-            Tap a marker to see where you'll be sitting — and what's waiting for you when you get there.
+            Tap a marker to see where you'll be sitting — and what's waiting for you when you get
+            there.
           </p>
         </Reveal>
 
@@ -196,7 +220,9 @@ function CircuitExplorer() {
                 key={p.id}
                 onClick={() => setSel(p)}
                 className={`snap-start shrink-0 border px-4 py-2 font-mono text-xs uppercase transition-colors ${
-                  sel.id === p.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                  sel.id === p.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {p.id} · {p.name}
@@ -208,15 +234,24 @@ function CircuitExplorer() {
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.5fr_1fr] md:mt-8">
           <div className="relative border border-border bg-background p-3 md:p-8">
-            <div className="absolute left-4 top-4 eyebrow text-muted-foreground">YMC · 5.281 KM · CLOCKWISE</div>
+            <div className="absolute left-4 top-4 eyebrow text-muted-foreground">
+              YMC · 5.281 KM · CLOCKWISE
+            </div>
             <CircuitMap active={sel.id} onSelect={setSel} className="mt-6 w-full text-foreground" />
           </div>
-          <div key={sel.id} className="relative flex flex-col overflow-hidden border border-border bg-background animate-rise [animation-duration:.6s]">
+          <div
+            key={sel.id}
+            className="relative flex flex-col overflow-hidden border border-border bg-background animate-rise [animation-duration:.6s]"
+          >
             <div className="relative aspect-[16/10] overflow-hidden">
               <img src={sel.image} alt={sel.name} className="h-full w-full object-cover" />
               <div className="veil-card absolute inset-0" />
-              <div className="absolute bottom-4 left-5 font-mono text-sm text-primary">{TIERS[sel.tier].label}</div>
-              <div className="absolute right-0 top-0 bg-primary px-3 py-2 font-mono text-sm text-primary-foreground">{sel.id}</div>
+              <div className="absolute bottom-4 left-5 font-mono text-sm text-primary">
+                {TIERS[sel.tier].label}
+              </div>
+              <div className="absolute right-0 top-0 bg-primary px-3 py-2 font-mono text-sm text-primary-foreground">
+                {sel.id}
+              </div>
             </div>
             <div className="flex flex-1 flex-col p-6">
               <h3 className="display text-[clamp(2.25rem,4vw,3rem)]">{sel.name}</h3>
@@ -265,21 +300,28 @@ function Collection({ overlays }: { overlays: Record<string, PackageOverlay> }) 
                   key={t}
                   onClick={() => setTier(t)}
                   className={`border px-4 py-2 eyebrow transition-colors ${
-                    tier === t ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground"
+                    tier === t
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t === "all" ? "All ten" : TIERS[t].short}
                 </button>
               ))}
             </div>
-            <Link to={PATHS.compare} className="eyebrow text-muted-foreground hover:text-foreground">
+            <Link
+              to={PATHS.compare}
+              className="eyebrow text-muted-foreground hover:text-foreground"
+            >
               Full comparison →
             </Link>
           </div>
         </Reveal>
 
         <div className="mt-14">
-          <div className={`${PACKAGE_GRID} hidden border-b border-border pb-3 eyebrow text-muted-foreground md:grid`}>
+          <div
+            className={`${PACKAGE_GRID} hidden border-b border-border pb-3 eyebrow text-muted-foreground md:grid`}
+          >
             <span>Package</span>
             <span>View</span>
             <span>Best for</span>
@@ -304,8 +346,7 @@ const PACKAGE_GRID =
   "md:grid-cols-[minmax(12rem,2.1fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,1fr)_10.75rem] md:items-start md:gap-x-8";
 
 function fromPriceLabel(p: Pkg, overlay?: PackageOverlay) {
-  if (overlay?.fromPrice) return formatMoney(overlay.fromPrice, overlay.currency);
-  return p.slug === "paddock-club" ? "Contact" : "—";
+  return publicPriceCaption(p.slug, overlay) ?? "—";
 }
 
 function PackageRow({ p, overlay }: { p: Pkg; overlay?: PackageOverlay }) {
@@ -362,9 +403,13 @@ function Credentials() {
         <Reveal delay={120} className="self-end">
           <CredentialBadges />
           <p className="mt-6 text-muted-foreground">
-            Trusted access, expert support and seamless delivery. Live prices sit on each package page. Paddock Club variants stay with a consultant.
+            Trusted access, expert support and seamless delivery. Live prices sit on each package
+            page. Paddock Club variants stay with a consultant.
           </p>
-          <Link to={PATHS.packages} className="chevron-btn mt-8 inline-block bg-primary px-7 py-4 pr-10 font-display text-lg font-bold uppercase tracking-wider text-primary-foreground">
+          <Link
+            to={PATHS.packages}
+            className="chevron-btn mt-8 inline-block bg-primary px-7 py-4 pr-10 font-display text-lg font-bold uppercase tracking-wider text-primary-foreground"
+          >
             View packages
           </Link>
         </Reveal>

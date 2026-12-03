@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { GuideLayout } from "@/components/site/PageChrome";
-import { formatMoney } from "@/lib/crm-catalog";
+import { publicPriceCaption } from "@/lib/crm-catalog";
 import { loadListingStorefront } from "@/lib/storefront";
 import { EVENT, PACKAGES, TIERS } from "@/lib/packages";
 import { breadcrumbJsonLd, pageHead } from "@/lib/seo";
@@ -35,7 +35,9 @@ function ComparePage() {
     >
       <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-full min-w-[720px] text-left text-sm md:min-w-[980px]">
-          <caption className="sr-only">Comparison of ten Abu Dhabi Grand Prix 2026 packages</caption>
+          <caption className="sr-only">
+            Comparison of ten Abu Dhabi Grand Prix 2026 packages
+          </caption>
           <thead>
             <tr className="eyebrow text-muted-foreground">
               <th className="border-b border-border py-3 pr-4 font-normal">Package</th>
@@ -51,22 +53,28 @@ function ComparePage() {
             {PACKAGES.map((pkg) => (
               <tr key={pkg.slug} className="align-top">
                 <td className="border-b border-border py-4 pr-4">
-                  <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="font-display text-lg font-bold uppercase hover:text-primary">
+                  <Link
+                    to="/packages/$slug"
+                    params={{ slug: pkg.slug }}
+                    className="font-display text-lg font-bold uppercase hover:text-primary"
+                  >
                     {pkg.name}
                   </Link>
                 </td>
-                <td className="border-b border-border py-4 pr-4 text-muted-foreground">{TIERS[pkg.tier].label}</td>
-                <td className="border-b border-border py-4 pr-4">{pkg.where}</td>
-                <td className="border-b border-border py-4 pr-4 text-muted-foreground">{pkg.daysLabel}</td>
                 <td className="border-b border-border py-4 pr-4 text-muted-foreground">
-                  {overlays[pkg.slug]?.fromPrice
-                    ? formatMoney(overlays[pkg.slug]!.fromPrice!, overlays[pkg.slug]!.currency)
-                    : pkg.slug === "paddock-club"
-                      ? "Contact"
-                      : "—"}
+                  {TIERS[pkg.tier].label}
+                </td>
+                <td className="border-b border-border py-4 pr-4">{pkg.where}</td>
+                <td className="border-b border-border py-4 pr-4 text-muted-foreground">
+                  {pkg.daysLabel}
+                </td>
+                <td className="border-b border-border py-4 pr-4 text-muted-foreground">
+                  {publicPriceCaption(pkg.slug, overlays[pkg.slug]) ?? "—"}
                 </td>
                 <td className="border-b border-border py-4 pr-4">{pkg.bestFor}</td>
-                <td className="border-b border-border py-4">{pkg.hosted ? "ZK Sports" : "Official"}</td>
+                <td className="border-b border-border py-4">
+                  {pkg.hosted ? "ZK Sports" : "Official"}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -76,19 +84,24 @@ function ComparePage() {
         <div>
           <h2 className="display text-3xl">Paddock Club vs Skybridge</h2>
           <p className="mt-4 text-muted-foreground">
-            Choose Paddock Club for the pit lane, the walk and official Formula 1 hospitality. Choose Skybridge if you want cars passing under a glass lounge at Turns 11–14 — a ZK-hosted room the Club does not offer.
+            Choose Paddock Club for the pit lane, the walk and official Formula 1 hospitality.
+            Choose Skybridge if you want cars passing under a glass lounge at Turns 11–14 — a
+            ZK-hosted room the Club does not offer.
           </p>
         </div>
         <div>
           <h2 className="display text-3xl">Marsa Box vs Velocity</h2>
           <p className="mt-4 text-muted-foreground">
-            Both look at Turns 8–11 and both are hosted by ZK. Marsa Box is the covered lounge above the F2 garages. Velocity is the open terrace with champagne. Both can be booked by the day.
+            Both look at Turns 8–11 and both are hosted by ZK. Marsa Box is the covered lounge above
+            the F2 garages. Velocity is the open terrace with champagne. Both can be booked by the
+            day.
           </p>
         </div>
         <div>
           <h2 className="display text-3xl">Seat or lounge</h2>
           <p className="mt-4 text-muted-foreground">
-            West, North and South Grandstands are seats with concerts and Fanzone. South Club adds a lounge at Turn 9. Club 58 and Marina Views are official tables. Read the{" "}
+            West, North and South Grandstands are seats with concerts and Fanzone. South Club adds a
+            lounge at Turn 9. Club 58 and Marina Views are official tables. Read the{" "}
             <Link to={PATHS.seats} className="text-foreground underline-offset-4 hover:underline">
               seating guide
             </Link>

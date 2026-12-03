@@ -1,8 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { loadPackageOverlay } from "@/lib/crm-catalog";
-import { crmAdgpFetch, isCheckoutReady, isCrmCatalogConfigured, type CrmHold, type CrmOrderLookup } from "@/lib/crm-client";
+import { isWebsiteSoldOut, loadPackageOverlay, WEBSITE_SOLD_OUT_MESSAGE } from "@/lib/crm-catalog";
+import {
+  crmAdgpFetch,
+  isCheckoutReady,
+  isCrmCatalogConfigured,
+  type CrmHold,
+  type CrmOrderLookup,
+} from "@/lib/crm-client";
 import { PRESENTMENT_CURRENCY, stripeAedUnitAmount, toPresentment, usdToAed } from "@/lib/money";
 import { dayOptionsFor, getPackage } from "@/lib/packages";
 import { applyPromoCode, promoErrorIfInvalid, type PromoQuote } from "@/lib/promo";
@@ -17,7 +23,15 @@ const sessionIdInput = z.object({
     .regex(/^cs_(test|live)_[A-Za-z0-9]{10,200}$/),
 });
 
-const PUBLIC_ORDER_FIELDS = ["orderReference", "dealReference", "packageName", "day", "guests", "totalAmount", "currency"] as const;
+const PUBLIC_ORDER_FIELDS = [
+  "orderReference",
+  "dealReference",
+  "packageName",
+  "day",
+  "guests",
+  "totalAmount",
+  "currency",
+] as const;
 
 /** Only these fields reach the browser, whatever else the CRM adds to its response. */
 function publicOrder(body: CrmOrderLookup): Omit<CrmOrderLookup, "orderId"> {
@@ -28,10 +42,9 @@ function publicOrder(body: CrmOrderLookup): Omit<CrmOrderLookup, "orderId"> {
   return customerFacingOrder(order);
 }
 
-function customerFacingOrder<T extends { totalAmount?: number; currency?: string; guests?: number }>(
-  order: T,
-  stripe?: { amount_total?: number | null; currency?: string | null },
-): T {
+function customerFacingOrder<
+  T extends { totalAmount?: number; currency?: string; guests?: number },
+>(order: T, stripe?: { amount_total?: number | null; currency?: string | null }): T {
   if (stripe?.amount_total != null && stripe.currency) {
     return {
       ...order,
@@ -50,7 +63,11 @@ function customerFacingOrder<T extends { totalAmount?: number; currency?: string
     };
   }
   const presented = toPresentment(order.totalAmount, order.currency);
-  return { ...order, totalAmount: presented.amount, currency: presented.currency || PRESENTMENT_CURRENCY };
+  return {
+    ...order,
+    totalAmount: presented.amount,
+    currency: presented.currency || PRESENTMENT_CURRENCY,
+  };
 }
 
 const checkoutInput = z.object({
@@ -88,7 +105,10 @@ async function createStripeSession(input: {
   if (!secret) return { ok: false, message: "Checkout is not configured yet." };
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(secret);
-  const expiresAt = Math.max(Math.floor(Date.now() / 1000) + 30 * 60, Math.floor(Date.parse(input.hold.expiresAt) / 1000) || 0);
+  const expiresAt = Math.max(
+    Math.floor(Date.now() / 1000) + 30 * 60,
+    Math.floor(Date.parse(input.hold.expiresAt) / 1000) || 0,
+  );
   const promoNote = input.promoCode ? `${input.promoCode} applied` : null;
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -128,7 +148,8 @@ async function createStripeSession(input: {
       phone: input.phone,
     },
   });
-  if (!session.url || !session.id) return { ok: false, message: "Stripe did not return a checkout URL." };
+  if (!session.url || !session.id)
+    return { ok: false, message: "Stripe did not return a checkout URL." };
   return { ok: true, url: session.url, sessionId: session.id };
 }
 
@@ -136,18 +157,32 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
   .validator(checkoutInput)
   .handler(async ({ data }) => {
     if (!checkoutReady()) {
-      return { ok: false as const, message: "Online checkout is not available yet. Contact us and we will place this for you." };
+      return {
+        ok: false as const,
+        message: "Online checkout is not available yet. Contact us and we will place this for you.",
+      };
     }
     if (!takeRateLimit("checkout", 8, 10 * 60_000)) {
-      return { ok: false as const, message: "Too many checkout attempts. Please wait a few minutes, or contact us and we will place this for you." };
+      return {
+        ok: false as const,
+        message:
+          "Too many checkout attempts. Please wait a few minutes, or contact us and we will place this for you.",
+      };
     }
     const pkg = getPackage(data.slug);
     if (!pkg) return { ok: false as const, message: "That package is not available." };
     if (pkg.slug === "paddock-club") {
-      return { ok: false as const, message: "Paddock Club is sold through our team. Contact us and we will confirm what is left." };
+      return {
+        ok: false as const,
+        message:
+          "Paddock Club is sold through our team. Contact us and we will confirm what is left.",
+      };
     }
     if (!dayOptionsFor(pkg.slug).includes(data.day)) {
       return { ok: false as const, message: "Choose one of the available days." };
+    }
+    if (isWebsiteSoldOut(data.slug, data.day)) {
+      return { ok: false as const, message: WEBSITE_SOLD_OUT_MESSAGE };
     }
     const promoReject = promoErrorIfInvalid(data.promoCode, pkg.slug, data.day);
     if (promoReject) return { ok: false as const, message: promoReject };
@@ -164,7 +199,9 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     };
     try {
       const overlay = await loadPackageOverlay(data.slug, { live: true });
-      const listed = overlay.days.find((item) => item.day === data.day && item.buyable && item.unitPrice > 0);
+      const listed = overlay.days.find(
+        (item) => item.day === data.day && item.buyable && item.unitPrice > 0,
+      );
       if (listed) {
         const priced = applyPromoCode({
           code: data.promoCode,
@@ -175,6 +212,17 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         });
         if (!priced.ok) return { ok: false as const, message: priced.message };
         quote = priced;
+      } else {
+        const row = overlay.days.find((item) => item.day === data.day);
+        if (row && !row.buyable) {
+          return {
+            ok: false as const,
+            message:
+              row.reason === "sold_out"
+                ? WEBSITE_SOLD_OUT_MESSAGE
+                : "This package is arranged with a consultant. Email or WhatsApp us and we will confirm what is left.",
+          };
+        }
       }
     } catch (error) {
       console.error("[checkout] promo catalog failed", error);
@@ -194,19 +242,30 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       });
     } catch (error) {
       console.error("[checkout] hold failed", error);
-      return { ok: false as const, message: "We couldn't reserve those seats just now. Please try again in a moment." };
+      return {
+        ok: false as const,
+        message: "We couldn't reserve those seats just now. Please try again in a moment.",
+      };
     }
     if (!holdResponse.ok) {
       const detail = await holdResponse.text().catch(() => "");
       console.error("[checkout] CRM rejected hold", holdResponse.status, detail.slice(0, 400));
       if (holdResponse.status === 409) {
-        return { ok: false as const, message: "We don't have that many seats left for this day. Try fewer guests, or contact us by email or WhatsApp and we'll do our best to arrange more." };
+        return {
+          ok: false as const,
+          message:
+            "We don't have that many seats left for this day. Try fewer guests, or contact us by email or WhatsApp and we'll do our best to arrange more.",
+        };
       }
-      return { ok: false as const, message: "We couldn't reserve those seats just now. Please try again in a moment." };
+      return {
+        ok: false as const,
+        message: "We couldn't reserve those seats just now. Please try again in a moment.",
+      };
     }
     const holdBody = (await holdResponse.json()) as { hold?: CrmHold };
     const hold = holdBody.hold;
-    if (!hold?.holdId) return { ok: false as const, message: "We couldn't reserve those seats just now." };
+    if (!hold?.holdId)
+      return { ok: false as const, message: "We couldn't reserve those seats just now." };
 
     if (!quote.applied && data.promoCode) {
       const priced = applyPromoCode({
@@ -225,7 +284,9 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       }
       quote = priced;
     }
-    const paidUnitPrice = quote.applied ? Math.min(quote.unitPrice, hold.unitPrice) : hold.unitPrice;
+    const paidUnitPrice = quote.applied
+      ? Math.min(quote.unitPrice, hold.unitPrice)
+      : hold.unitPrice;
 
     try {
       const session = await createStripeSession({
@@ -237,7 +298,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         phone: data.phone.trim(),
         guests: data.guests,
         paidUnitPrice,
-        listUnitPrice: quote.applied && quote.listUnitPrice > 0 ? quote.listUnitPrice : paidUnitPrice,
+        listUnitPrice:
+          quote.applied && quote.listUnitPrice > 0 ? quote.listUnitPrice : paidUnitPrice,
         promoPercent: quote.percent,
         promoCode: quote.code,
       });
@@ -259,7 +321,10 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         method: "POST",
         body: JSON.stringify({ holdId: hold.holdId }),
       }).catch(() => undefined);
-      return { ok: false as const, message: "We couldn't start card payment just now. Please try again in a moment." };
+      return {
+        ok: false as const,
+        message: "We couldn't start card payment just now. Please try again in a moment.",
+      };
     }
   });
 
@@ -268,7 +333,9 @@ export const lookupCheckoutOrder = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     if (!isCrmCatalogConfigured()) return { ok: true as const, pending: true };
     try {
-      const response = await crmAdgpFetch(`/orders?stripeSessionId=${encodeURIComponent(data.sessionId)}`);
+      const response = await crmAdgpFetch(
+        `/orders?stripeSessionId=${encodeURIComponent(data.sessionId)}`,
+      );
       if (!response.ok) return { ok: true as const, pending: true };
       const body = (await response.json()) as CrmOrderLookup;
       return { ok: true as const, ...publicOrder(body) };
@@ -281,11 +348,17 @@ export const lookupCheckoutOrder = createServerFn({ method: "GET" })
 export const confirmPaidCheckout = createServerFn({ method: "POST" })
   .validator(sessionIdInput)
   .handler(async ({ data }) => {
-    if (!isCrmCatalogConfigured() || !stripeSecret() || !takeRateLimit("confirm", 20, 10 * 60_000)) {
+    if (
+      !isCrmCatalogConfigured() ||
+      !stripeSecret() ||
+      !takeRateLimit("confirm", 20, 10 * 60_000)
+    ) {
       return { ok: true as const, pending: true as const };
     }
     try {
-      const existing = await crmAdgpFetch(`/orders?stripeSessionId=${encodeURIComponent(data.sessionId)}`);
+      const existing = await crmAdgpFetch(
+        `/orders?stripeSessionId=${encodeURIComponent(data.sessionId)}`,
+      );
       if (existing.ok) {
         const body = (await existing.json()) as CrmOrderLookup;
         if (!body.pending && body.orderReference) {
@@ -315,7 +388,9 @@ export const confirmPaidCheckout = createServerFn({ method: "POST" })
         };
       }
       try {
-        const lookup = await crmAdgpFetch(`/orders?stripeSessionId=${encodeURIComponent(data.sessionId)}`);
+        const lookup = await crmAdgpFetch(
+          `/orders?stripeSessionId=${encodeURIComponent(data.sessionId)}`,
+        );
         if (lookup.ok) {
           const body = (await lookup.json()) as CrmOrderLookup;
           if (!body.pending && body.orderReference) {

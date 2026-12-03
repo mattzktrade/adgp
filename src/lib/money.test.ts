@@ -6,7 +6,10 @@ import {
   formatMoney,
   formatPresentment,
   formatPresentmentPaid,
+  isWebsiteSoldOut,
   presentmentOverlay,
+  publicPriceCaption,
+  WEBSITE_SOLD_OUT,
 } from "@/lib/crm-catalog";
 import type { CrmCatalogItem } from "@/lib/crm-client";
 import {
@@ -236,6 +239,122 @@ describe("catalog overlay", () => {
     );
     expect(velocity.fromPrice).toBe(usdToAed(2250));
     expect(velocity.days[0]?.sourceUnitPrice).toBe(2250);
+  });
+
+  it("marks Friday, Sunday and 3-day Marsa plus North and West Grandstand sold out", () => {
+    expect(WEBSITE_SOLD_OUT).toEqual(
+      expect.arrayContaining([
+        { slug: "marsa-box", day: "3-day weekend" },
+        { slug: "marsa-box", day: "Friday" },
+        { slug: "marsa-box", day: "Sunday" },
+        { slug: "north-grandstand", day: "3-day weekend" },
+        { slug: "west-grandstand", day: "3-day weekend" },
+      ]),
+    );
+    expect(isWebsiteSoldOut("marsa-box", "Saturday")).toBe(false);
+    expect(isWebsiteSoldOut("skybridge-terrace", "Friday")).toBe(false);
+    expect(isWebsiteSoldOut("south-grandstand", "3-day weekend")).toBe(false);
+
+    const marsaDays: CrmCatalogItem[] = [
+      {
+        ...skybridgeFriday,
+        slug: "marsa-box",
+        day: "3-day weekend",
+        packageId: "abudhabi-marsa-box-3days-2026",
+        name: "3 Day Marsa Box by ZK",
+        unitPrice: 3500,
+        sellable: 7,
+      },
+      {
+        ...skybridgeFriday,
+        slug: "marsa-box",
+        day: "Friday",
+        packageId: "abudhabi-marsa-box-friday-2026",
+        name: "Friday Marsa Box by ZK",
+        unitPrice: 395,
+        sellable: 32,
+      },
+      {
+        ...skybridgeFriday,
+        slug: "marsa-box",
+        day: "Saturday",
+        packageId: "abudhabi-marsa-box-saturday-2026",
+        name: "Saturday Marsa Box by ZK",
+        unitPrice: 950,
+        sellable: 113,
+      },
+      {
+        ...skybridgeFriday,
+        slug: "marsa-box",
+        day: "Sunday",
+        packageId: "abudhabi-marsa-box-sunday-2026",
+        name: "Sunday Marsa Box by ZK",
+        unitPrice: 2750,
+        sellable: 7,
+      },
+    ];
+    const marsa = overlayForSlug(marsaDays, "marsa-box");
+    expect(marsa.anyBuyable).toBe(true);
+    expect(marsa.fromPrice).toBe(SATURDAY_ONLY_LIST_USD);
+    expect(marsa.days.find((day) => day.day === "3-day weekend")).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
+    expect(marsa.days.find((day) => day.day === "Friday")).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
+    expect(marsa.days.find((day) => day.day === "Sunday")).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
+    expect(marsa.days.find((day) => day.day === "Saturday")).toMatchObject({
+      buyable: true,
+      sellable: 113,
+      sourceUnitPrice: SATURDAY_ONLY_LIST_USD,
+    });
+    expect(publicPriceCaption("marsa-box", presentmentOverlay(marsa))).toMatch(/3,500/);
+
+    const north = overlayForSlug(
+      [
+        {
+          ...skybridgeFriday,
+          slug: "north-grandstand",
+          day: "3-day weekend",
+          packageId: "abudhabi-north-grandstand-2026",
+          name: "3 Day North Grandstand Tickets",
+          unitPrice: 500,
+          sellable: 2,
+        },
+      ],
+      "north-grandstand",
+    );
+    const west = overlayForSlug(
+      [
+        {
+          ...skybridgeFriday,
+          slug: "west-grandstand",
+          day: "3-day weekend",
+          packageId: "abudhabi-2026-west-grandstand",
+          name: "3 Day West Grandstand Tickets",
+          unitPrice: 500,
+          sellable: 2,
+        },
+      ],
+      "west-grandstand",
+    );
+    expect(north.anyBuyable).toBe(false);
+    expect(west.anyBuyable).toBe(false);
+    expect(north.fromPrice).toBeNull();
+    expect(west.fromPrice).toBeNull();
+    expect(north.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
+    expect(west.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
+    expect(publicPriceCaption("north-grandstand", presentmentOverlay(north))).toBe("Sold out");
+    expect(publicPriceCaption("west-grandstand", presentmentOverlay(west))).toBe("Sold out");
+    expect(publicPriceCaption("paddock-club")).toBe("Contact");
   });
 
   it("does not invent a from-price when every day is contact-only", () => {

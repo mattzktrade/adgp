@@ -20,6 +20,9 @@ describe("checkout promo wiring", () => {
     expect(checkout).toContain("listUsd");
     expect(checkout).toContain("currency: input.hold.currency");
     expect(checkout).not.toContain("allow_promotion_codes");
+    expect(checkout).toContain("isWebsiteSoldOut");
+    expect(checkout).toContain("WEBSITE_SOLD_OUT_MESSAGE");
+    expect(checkout.indexOf("isWebsiteSoldOut")).toBeLessThan(checkout.indexOf('"/holds"'));
     expect(panel).toContain("Discount code");
     expect(panel).toContain("One code per booking.");
   });

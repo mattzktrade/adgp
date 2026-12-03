@@ -14,7 +14,8 @@ vi.mock("@/lib/submit-enquiry", () => ({
 }));
 
 import { CheckoutPanel } from "@/components/site/CheckoutPanel";
-import type { PackageOverlay } from "@/lib/crm-catalog";
+import { overlayForSlug, WEBSITE_SOLD_OUT_MESSAGE, type PackageOverlay } from "@/lib/crm-catalog";
+import type { CrmCatalogItem } from "@/lib/crm-client";
 import { SATURDAY_ONLY_LIST_USD } from "@/lib/money";
 import { getPackage } from "@/lib/packages";
 
@@ -331,5 +332,70 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.getByText("F1JEM10")).toBeInTheDocument();
     expect(screen.getByText("10% off")).toBeInTheDocument();
     expect(screen.queryByText(/Friday Brunch Skybridge Terrace at AED/)).not.toBeInTheDocument();
+  });
+
+  it("defaults Marsa Box to Saturday and marks Friday, Sunday and 3-day sold out", () => {
+    const pkg = getPackage("marsa-box")!;
+    const item = (
+      day: string,
+      packageId: string,
+      name: string,
+      unitPrice: number,
+    ): CrmCatalogItem => ({
+      slug: "marsa-box",
+      day,
+      packageId,
+      name,
+      currency: "USD",
+      unitPrice,
+      sellable: 10,
+      buyable: true,
+      reason: null,
+    });
+    const overlay = overlayForSlug(
+      [
+        item("3-day weekend", "abudhabi-marsa-box-3days-2026", "3 Day Marsa Box by ZK", 3500),
+        item("Friday", "abudhabi-marsa-box-friday-2026", "Friday Marsa Box by ZK", 395),
+        item("Saturday", "abudhabi-marsa-box-saturday-2026", "Saturday Marsa Box by ZK", 950),
+        item("Sunday", "abudhabi-marsa-box-sunday-2026", "Sunday Marsa Box by ZK", 2750),
+      ],
+      "marsa-box",
+    );
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
+    expect(screen.getByRole("button", { name: /Saturday/i })).toHaveClass("border-primary");
+    expect(screen.getByPlaceholderText("Discount code")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveTextContent(/Sold out/i);
+    expect(screen.getByRole("button", { name: /3-day weekend/i })).toHaveTextContent(/Sold out/i);
+    expect(screen.getByRole("button", { name: /Sunday/i })).toHaveTextContent(/Sold out/i);
+    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
+    expect(screen.getByText(WEBSITE_SOLD_OUT_MESSAGE)).toBeInTheDocument();
+    expect(screen.getByText("This day is sold out")).toBeInTheDocument();
+    expect(screen.queryByText(/From, per guest/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/12,875/)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+  });
+
+  it("marks West Grandstand sold out with no checkout field", () => {
+    const pkg = getPackage("west-grandstand")!;
+    const overlay = overlayForSlug(
+      [
+        {
+          slug: "west-grandstand",
+          day: "3-day weekend",
+          packageId: "abudhabi-2026-west-grandstand",
+          name: "3 Day West Grandstand Tickets",
+          currency: "USD",
+          unitPrice: 500,
+          sellable: 2,
+          buyable: true,
+          reason: null,
+        },
+      ],
+      "west-grandstand",
+    );
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
+    expect(screen.getByText(WEBSITE_SOLD_OUT_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
   });
 });
