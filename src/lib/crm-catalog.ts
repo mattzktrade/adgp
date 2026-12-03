@@ -31,12 +31,14 @@ export type PackageOverlay = {
 
 /**
  * Days this site must treat as sold out even if CRM still has stock.
- * Saturday Marsa Box stays on sale.
+ * Saturday Marsa Box, Saturday Skybridge and Skybridge 3-day stay on sale.
  */
 export const WEBSITE_SOLD_OUT = [
   { slug: "marsa-box", day: "3-day weekend" },
   { slug: "marsa-box", day: "Friday" },
   { slug: "marsa-box", day: "Sunday" },
+  { slug: "skybridge-terrace", day: "Friday" },
+  { slug: "skybridge-terrace", day: "Sunday" },
   { slug: "north-grandstand", day: "3-day weekend" },
   { slug: "west-grandstand", day: "3-day weekend" },
 ] as const;

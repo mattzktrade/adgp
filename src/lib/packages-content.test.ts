@@ -38,7 +38,10 @@ describe("catalog content for search", () => {
     expect(dayLabelFor("velocity-terrace", "Friday")).toBe("Friday");
     expect(dayLabelFor("skybridge-terrace", "Saturday")).toBe("Saturday");
     expect(PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace")?.daysLabel).toMatch(
-      /Friday Brunch/,
+      /Saturday and 3-day available/,
+    );
+    expect(PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace")?.daysLabel).toMatch(
+      /sold out/i,
     );
     expect(PACKAGES.find((pkg) => pkg.slug === "marsa-box")?.daysLabel).toMatch(
       /Saturday available/,

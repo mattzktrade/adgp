@@ -241,18 +241,23 @@ describe("catalog overlay", () => {
     expect(velocity.days[0]?.sourceUnitPrice).toBe(2250);
   });
 
-  it("marks Friday, Sunday and 3-day Marsa plus North and West Grandstand sold out", () => {
+  it("marks Friday, Sunday and 3-day Marsa, Skybridge Friday and Sunday, plus North and West Grandstand sold out", () => {
     expect(WEBSITE_SOLD_OUT).toEqual(
       expect.arrayContaining([
         { slug: "marsa-box", day: "3-day weekend" },
         { slug: "marsa-box", day: "Friday" },
         { slug: "marsa-box", day: "Sunday" },
+        { slug: "skybridge-terrace", day: "Friday" },
+        { slug: "skybridge-terrace", day: "Sunday" },
         { slug: "north-grandstand", day: "3-day weekend" },
         { slug: "west-grandstand", day: "3-day weekend" },
       ]),
     );
     expect(isWebsiteSoldOut("marsa-box", "Saturday")).toBe(false);
-    expect(isWebsiteSoldOut("skybridge-terrace", "Friday")).toBe(false);
+    expect(isWebsiteSoldOut("skybridge-terrace", "Friday")).toBe(true);
+    expect(isWebsiteSoldOut("skybridge-terrace", "Sunday")).toBe(true);
+    expect(isWebsiteSoldOut("skybridge-terrace", "Saturday")).toBe(false);
+    expect(isWebsiteSoldOut("skybridge-terrace", "3-day weekend")).toBe(false);
     expect(isWebsiteSoldOut("south-grandstand", "3-day weekend")).toBe(false);
 
     const marsaDays: CrmCatalogItem[] = [
@@ -317,6 +322,55 @@ describe("catalog overlay", () => {
       sourceUnitPrice: SATURDAY_ONLY_LIST_USD,
     });
     expect(publicPriceCaption("marsa-box", presentmentOverlay(marsa))).toMatch(/3,500/);
+
+    const skybridgeDays: CrmCatalogItem[] = [
+      {
+        ...skybridgeFriday,
+        day: "3-day weekend",
+        packageId: "abudhabi-skybridge-terrace-3days-2026",
+        name: "3 Day Skybridge Terrace",
+        unitPrice: 3000,
+        sellable: 109,
+      },
+      { ...skybridgeFriday, sellable: 135 },
+      {
+        ...skybridgeFriday,
+        day: "Saturday",
+        packageId: "abudhabi-skybridge-terrace-saturday-2026",
+        name: "Saturday Skybridge Terrace",
+        unitPrice: 950,
+        sellable: 194,
+      },
+      {
+        ...skybridgeFriday,
+        day: "Sunday",
+        packageId: "abudhabi-skybridge-terrace-sunday-2026",
+        name: "Sunday Skybridge Terrace",
+        unitPrice: 1995,
+        sellable: 109,
+      },
+    ];
+    const skybridgeSold = overlayForSlug(skybridgeDays, "skybridge-terrace");
+    expect(skybridgeSold.anyBuyable).toBe(true);
+    expect(skybridgeSold.fromPrice).toBe(2995);
+    expect(skybridgeSold.days.find((day) => day.day === "Friday")).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
+    expect(skybridgeSold.days.find((day) => day.day === "Sunday")).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
+    expect(skybridgeSold.days.find((day) => day.day === "Saturday")).toMatchObject({
+      buyable: true,
+      sourceUnitPrice: SATURDAY_ONLY_LIST_USD,
+    });
+    expect(skybridgeSold.days.find((day) => day.day === "3-day weekend")?.buyable).toBe(true);
+    expect(publicPriceCaption("skybridge-terrace", presentmentOverlay(skybridgeSold))).toMatch(
+      /11,000/,
+    );
 
     const north = overlayForSlug(
       [
