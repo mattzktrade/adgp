@@ -87,13 +87,13 @@ export const PACKAGES: Pkg[] = [
     where: "W Abu Dhabi · T11–14",
     headline: "Watch the race from above it",
     sub: "The only hospitality venue built over the track. The cars pass directly beneath you.",
-    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Saturday and the 3-day weekend are available to book online; Friday Brunch and Sunday are sold out.",
+    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Friday Brunch, Saturday, Sunday and the 3-day weekend are sold out — message us if you want a waitlist.",
     description:
       "Skybridge Terrace spans Yas Marina Circuit at W Abu Dhabi – Yas Island. The cars pass directly beneath you through Turns 11 to 14, with the superyachts of Yas Marina on the other side. ZK hosts this room: glass lounge, open-air terrace, chef stations and an open bar, with F1 legends and expert hosts on the floor. It is built for guests who want a venue no other seller can copy — couples, private groups and companies who want the picture of the season finale taken from above the cars.",
     bestFor: "Guests who want the only view from over the track",
-    daysLabel: "Saturday and 3-day available · Friday and Sunday sold out",
+    daysLabel: "Friday, Saturday, Sunday and 3-day · sold out",
     metaDescription:
-      "Skybridge Terrace hospitality at Yas Marina Circuit — the only Abu Dhabi GP 2026 venue built over the track at Turns 11–14, hosted by ZK Sports. Live prices on the package page.",
+      "Skybridge Terrace hospitality at Yas Marina Circuit — the only Abu Dhabi GP 2026 venue built over the track at Turns 11–14, hosted by ZK Sports. Currently sold out.",
     stats: [
       { k: "3 Days", v: "Practice, qualifying & race" },
       { k: "T11–T14", v: "Four corners in view" },
@@ -520,13 +520,13 @@ export const PACKAGES: Pkg[] = [
     where: "Marina Grandstand",
     headline: "Brunch with the superyachts",
     sub: "Gourmet dining with Yas Marina and the illuminated W Abu Dhabi as your backdrop.",
-    lead: "Marina Views Brunch is official 2026 Abu Dhabi Grand Prix hospitality in the Marina Grandstand: unreserved table seating, gourmet dining, and views of Yas Marina and the W Hotel. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "Marina Views Brunch is official 2026 Abu Dhabi Grand Prix hospitality in the Marina Grandstand: unreserved table seating, gourmet dining, and views of Yas Marina and the W Hotel. The 4–6 December weekend is sold out — message us if you want a waitlist.",
     description:
       "Premium hospitality, gourmet dining and views of Yas Marina and its challenging corners, with after-race concerts and official weekend benefits. The venue is air-conditioned with unreserved table seating — a calmer official product than ZK’s hosted Marsa Box in the same grandstand. Opening Thursday access to the Fanzone and West Oasis is included with the official ticket, alongside a themed-attraction day.",
     bestFor: "Guests who want a marina brunch without a takeover",
-    daysLabel: "3-day weekend only",
+    daysLabel: "3-day weekend · sold out",
     metaDescription:
-      "Marina Views Brunch at the 2026 Abu Dhabi Grand Prix — official hospitality in the Marina Grandstand with Yas Marina and W Hotel views. Sold by ZK Sports. Live prices on the package page.",
+      "Marina Views Brunch at the 2026 Abu Dhabi Grand Prix — official hospitality in the Marina Grandstand with Yas Marina and W Hotel views. Sold by ZK Sports. Currently sold out.",
     stats: [
       { k: "Marina", v: "Superyacht views" },
       { k: "A/C", v: "Luxury venue" },
@@ -553,7 +553,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "What days does the package cover?",
-        a: "The 3-day race weekend of 4–6 December 2026, plus Thursday Fanzone and West Oasis access and after-race concerts Thursday to Sunday.",
+        a: "The 3-day race weekend of 4–6 December 2026, plus Thursday Fanzone and West Oasis access and after-race concerts Thursday to Sunday. That allocation is sold out — message us if you want a waitlist.",
       },
       {
         q: "How does it compare to Marsa Box?",

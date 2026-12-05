@@ -95,7 +95,8 @@ describe("catalog overlay", () => {
       ),
     );
     expect(overlay.currency).toBe("AED");
-    expect(overlay.fromPrice).toBe(11000);
+    expect(overlay.fromPrice).toBeNull();
+    expect(overlay.days.find((day) => day.day === "3-day weekend")?.unitPrice).toBe(11000);
     expect(overlay.days.find((day) => day.day === "Friday")?.sourceUnitPrice).toBe(495);
     expect(overlay.days.find((day) => day.day === "Friday")?.sourceCurrency).toBe("USD");
     expect(overlay.days.find((day) => day.day === "Friday")?.unitPrice).toBe(usdToAed(495));
@@ -172,10 +173,13 @@ describe("catalog overlay", () => {
         "skybridge-terrace",
       ),
     );
-    expect(skybridge.fromPrice).toBe(11000);
+    expect(skybridge.fromPrice).toBeNull();
+    expect(skybridge.anyBuyable).toBe(false);
     expect(skybridge.days.find((day) => day.day === "3-day weekend")).toMatchObject({
       sourceUnitPrice: 2995,
       unitPrice: 11000,
+      buyable: false,
+      reason: "sold_out",
     });
     expect(skybridge.days.find((day) => day.day === "Sunday")).toMatchObject({
       sourceUnitPrice: 1994,
@@ -219,8 +223,14 @@ describe("catalog overlay", () => {
         "marina-views-brunch",
       ),
     );
-    expect(marina.fromPrice).toBe(5500);
-    expect(marina.days[0]).toMatchObject({ sourceUnitPrice: 1497, unitPrice: 5500 });
+    expect(marina.fromPrice).toBeNull();
+    expect(marina.anyBuyable).toBe(false);
+    expect(marina.days[0]).toMatchObject({
+      sourceUnitPrice: 1497,
+      unitPrice: 5500,
+      buyable: false,
+      reason: "sold_out",
+    });
 
     const velocity = presentmentOverlay(
       overlayForSlug(
@@ -241,14 +251,17 @@ describe("catalog overlay", () => {
     expect(velocity.days[0]?.sourceUnitPrice).toBe(2250);
   });
 
-  it("marks Friday, Sunday and 3-day Marsa, Skybridge Friday and Sunday, plus South Club and all grandstands sold out", () => {
+  it("marks Skybridge, Marina Views, South Club and all grandstands sold out, plus Friday/Sunday/3-day Marsa", () => {
     expect(WEBSITE_SOLD_OUT).toEqual(
       expect.arrayContaining([
         { slug: "marsa-box", day: "3-day weekend" },
         { slug: "marsa-box", day: "Friday" },
         { slug: "marsa-box", day: "Sunday" },
+        { slug: "skybridge-terrace", day: "3-day weekend" },
         { slug: "skybridge-terrace", day: "Friday" },
+        { slug: "skybridge-terrace", day: "Saturday" },
         { slug: "skybridge-terrace", day: "Sunday" },
+        { slug: "marina-views-brunch", day: "3-day weekend" },
         { slug: "south-club", day: "3-day weekend" },
         { slug: "south-grandstand", day: "3-day weekend" },
         { slug: "north-grandstand", day: "3-day weekend" },
@@ -258,8 +271,9 @@ describe("catalog overlay", () => {
     expect(isWebsiteSoldOut("marsa-box", "Saturday")).toBe(false);
     expect(isWebsiteSoldOut("skybridge-terrace", "Friday")).toBe(true);
     expect(isWebsiteSoldOut("skybridge-terrace", "Sunday")).toBe(true);
-    expect(isWebsiteSoldOut("skybridge-terrace", "Saturday")).toBe(false);
-    expect(isWebsiteSoldOut("skybridge-terrace", "3-day weekend")).toBe(false);
+    expect(isWebsiteSoldOut("skybridge-terrace", "Saturday")).toBe(true);
+    expect(isWebsiteSoldOut("skybridge-terrace", "3-day weekend")).toBe(true);
+    expect(isWebsiteSoldOut("marina-views-brunch", "3-day weekend")).toBe(true);
     expect(isWebsiteSoldOut("south-club", "3-day weekend")).toBe(true);
     expect(isWebsiteSoldOut("south-grandstand", "3-day weekend")).toBe(true);
 
@@ -354,8 +368,8 @@ describe("catalog overlay", () => {
       },
     ];
     const skybridgeSold = overlayForSlug(skybridgeDays, "skybridge-terrace");
-    expect(skybridgeSold.anyBuyable).toBe(true);
-    expect(skybridgeSold.fromPrice).toBe(2995);
+    expect(skybridgeSold.anyBuyable).toBe(false);
+    expect(skybridgeSold.fromPrice).toBeNull();
     expect(skybridgeSold.days.find((day) => day.day === "Friday")).toMatchObject({
       buyable: false,
       sellable: 0,
@@ -367,14 +381,34 @@ describe("catalog overlay", () => {
       reason: "sold_out",
     });
     expect(skybridgeSold.days.find((day) => day.day === "Saturday")).toMatchObject({
-      buyable: true,
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
       sourceUnitPrice: SATURDAY_ONLY_LIST_USD,
     });
-    expect(skybridgeSold.days.find((day) => day.day === "3-day weekend")?.buyable).toBe(true);
-    expect(publicPriceCaption("skybridge-terrace", presentmentOverlay(skybridgeSold))).toMatch(
-      /11,000/,
+    expect(skybridgeSold.days.find((day) => day.day === "3-day weekend")).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
+    expect(publicPriceCaption("skybridge-terrace", presentmentOverlay(skybridgeSold))).toBe(
+      "Sold out",
     );
 
+    const marinaViews = overlayForSlug(
+      [
+        {
+          ...skybridgeFriday,
+          slug: "marina-views-brunch",
+          day: "3-day weekend",
+          packageId: "abudhabi-marina-views-brunch-2026",
+          name: "3 Day Marina Views Brunch",
+          unitPrice: 1500,
+          sellable: 16,
+        },
+      ],
+      "marina-views-brunch",
+    );
     const southClub = overlayForSlug(
       [
         {
@@ -431,10 +465,12 @@ describe("catalog overlay", () => {
       ],
       "west-grandstand",
     );
+    expect(marinaViews.anyBuyable).toBe(false);
     expect(southClub.anyBuyable).toBe(false);
     expect(southGrandstand.anyBuyable).toBe(false);
     expect(north.anyBuyable).toBe(false);
     expect(west.anyBuyable).toBe(false);
+    expect(marinaViews.fromPrice).toBeNull();
     expect(southClub.fromPrice).toBeNull();
     expect(southGrandstand.fromPrice).toBeNull();
     expect(north.fromPrice).toBeNull();
@@ -447,6 +483,9 @@ describe("catalog overlay", () => {
     });
     expect(north.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
     expect(west.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
+    expect(publicPriceCaption("marina-views-brunch", presentmentOverlay(marinaViews))).toBe(
+      "Sold out",
+    );
     expect(publicPriceCaption("south-club", presentmentOverlay(southClub))).toBe("Sold out");
     expect(publicPriceCaption("south-grandstand", presentmentOverlay(southGrandstand))).toBe(
       "Sold out",

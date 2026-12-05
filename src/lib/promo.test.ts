@@ -112,7 +112,10 @@ describe("promo codes", () => {
       reason: "sold_out",
     });
     expect(marsa.days.find((day) => day.day === "Saturday")?.buyable).toBe(true);
-    expect(skybridge.days.find((day) => day.day === "Saturday")?.buyable).toBe(true);
+    expect(skybridge.days.find((day) => day.day === "Saturday")).toMatchObject({
+      buyable: false,
+      reason: "sold_out",
+    });
   });
 
   it("takes 15% off Saturday and Sunday Marsa Box with BM15", () => {
