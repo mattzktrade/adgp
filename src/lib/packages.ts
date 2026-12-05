@@ -580,7 +580,7 @@ export const PACKAGES: Pkg[] = [
     where: "Turn 9 · Marsa Corner",
     headline: "Celebration, meet comfort",
     sub: "Side-by-side battles at Marsa Corner, then retreat to the air-conditioned lounge.",
-    lead: "South Club is official 2026 Abu Dhabi Grand Prix hospitality at Turn 9 (Marsa Corner): a grandstand seat plus an air-conditioned lounge with à la carte dining and a cash bar. The 4–6 December weekend is sold out — message us if you want a waitlist. South Grandstand at the same corner remains available.",
+    lead: "South Club is official 2026 Abu Dhabi Grand Prix hospitality at Turn 9 (Marsa Corner): a grandstand seat plus an air-conditioned lounge with à la carte dining and a cash bar. The 4–6 December weekend is sold out — message us if you want a waitlist.",
     description:
       "The blend of a race seat and a lounge. You watch side-by-side battles at the Turn 9 hairpin, then step into the air-conditioned South Club for à la carte dining and a cash bar — food and drink are not an open bar. It is the step up from a South Grandstand ticket when you want shade, a table and a reserved seat in the same sector.",
     bestFor: "Fans who want a Turn 9 seat plus a lounge",
@@ -639,13 +639,13 @@ export const PACKAGES: Pkg[] = [
     where: "Turn 9 · Marsa Corner",
     headline: "The final-sector fight",
     sub: "High-speed, side-by-side battles with the yachts and W Abu Dhabi as backdrop.",
-    lead: "South Grandstand is an official 2026 Abu Dhabi Grand Prix seat at Turn 9, Marsa Corner — the final-sector hairpin with the marina and W Hotel behind the cars. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "South Grandstand is an official 2026 Abu Dhabi Grand Prix seat at Turn 9, Marsa Corner — the final-sector hairpin with the marina and W Hotel behind the cars. The 4–6 December weekend is sold out — message us if you want a waitlist.",
     description:
-      "High-speed, side-by-side battles in the final sector, with the yachts and W Abu Dhabi as backdrop. This is a grandstand ticket, not a hospitality lounge: you get a seat of your choice, after-race concerts Thursday to Sunday, Fanzone and Oasis access, and a themed-attraction day. South Club (the same view plus an air-conditioned lounge) is sold out.",
+      "High-speed, side-by-side battles in the final sector, with the yachts and W Abu Dhabi as backdrop. This is a grandstand ticket, not a hospitality lounge: you get a seat of your choice, after-race concerts Thursday to Sunday, Fanzone and Oasis access, and a themed-attraction day. South Club (the same view plus an air-conditioned lounge) is also sold out.",
     bestFor: "Fans who want Turn 9 battles without hospitality pricing",
-    daysLabel: "3-day weekend only",
+    daysLabel: "3-day weekend · sold out",
     metaDescription:
-      "South Grandstand tickets for the 2026 Abu Dhabi Grand Prix at Turn 9, Marsa Corner — official Yas Marina seats via ZK Sports, with concerts and Fanzone. Live prices on the package page.",
+      "South Grandstand tickets for the 2026 Abu Dhabi Grand Prix at Turn 9, Marsa Corner — official Yas Marina seats via ZK Sports, with concerts and Fanzone. Currently sold out.",
     stats: [
       { k: "T9", v: "Marsa Corner" },
       { k: "3 Days", v: "Grandstand ticket" },
@@ -668,11 +668,11 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Can I upgrade to South Club?",
-        a: "South Club is sold out. Message us if you want a waitlist. South Grandstand at Turn 9 remains available.",
+        a: "South Club is sold out as well. Message us if you want a waitlist for either the lounge or the grandstand seat.",
       },
       {
         q: "Is it a single-day ticket?",
-        a: "No. South Grandstand on this site is the 3-day weekend of 4–6 December 2026.",
+        a: "No. South Grandstand on this site is the 3-day weekend of 4–6 December 2026, and that allocation is sold out. Message us if you want a waitlist.",
       },
     ],
     image: media("/south grandstand/ADGP_Web_South_1920x694px_V2.jpg"),
