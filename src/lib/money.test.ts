@@ -241,7 +241,7 @@ describe("catalog overlay", () => {
     expect(velocity.days[0]?.sourceUnitPrice).toBe(2250);
   });
 
-  it("marks Friday, Sunday and 3-day Marsa, Skybridge Friday and Sunday, plus South Club, North and West Grandstand sold out", () => {
+  it("marks Friday, Sunday and 3-day Marsa, Skybridge Friday and Sunday, plus South Club and all grandstands sold out", () => {
     expect(WEBSITE_SOLD_OUT).toEqual(
       expect.arrayContaining([
         { slug: "marsa-box", day: "3-day weekend" },
@@ -250,6 +250,7 @@ describe("catalog overlay", () => {
         { slug: "skybridge-terrace", day: "Friday" },
         { slug: "skybridge-terrace", day: "Sunday" },
         { slug: "south-club", day: "3-day weekend" },
+        { slug: "south-grandstand", day: "3-day weekend" },
         { slug: "north-grandstand", day: "3-day weekend" },
         { slug: "west-grandstand", day: "3-day weekend" },
       ]),
@@ -260,7 +261,7 @@ describe("catalog overlay", () => {
     expect(isWebsiteSoldOut("skybridge-terrace", "Saturday")).toBe(false);
     expect(isWebsiteSoldOut("skybridge-terrace", "3-day weekend")).toBe(false);
     expect(isWebsiteSoldOut("south-club", "3-day weekend")).toBe(true);
-    expect(isWebsiteSoldOut("south-grandstand", "3-day weekend")).toBe(false);
+    expect(isWebsiteSoldOut("south-grandstand", "3-day weekend")).toBe(true);
 
     const marsaDays: CrmCatalogItem[] = [
       {
@@ -388,6 +389,20 @@ describe("catalog overlay", () => {
       ],
       "south-club",
     );
+    const southGrandstand = overlayForSlug(
+      [
+        {
+          ...skybridgeFriday,
+          slug: "south-grandstand",
+          day: "3-day weekend",
+          packageId: "abudhabi-south-grandstand-2026",
+          name: "3 Day South Grandstand Tickets",
+          unitPrice: 400,
+          sellable: 20,
+        },
+      ],
+      "south-grandstand",
+    );
     const north = overlayForSlug(
       [
         {
@@ -417,15 +432,25 @@ describe("catalog overlay", () => {
       "west-grandstand",
     );
     expect(southClub.anyBuyable).toBe(false);
+    expect(southGrandstand.anyBuyable).toBe(false);
     expect(north.anyBuyable).toBe(false);
     expect(west.anyBuyable).toBe(false);
     expect(southClub.fromPrice).toBeNull();
+    expect(southGrandstand.fromPrice).toBeNull();
     expect(north.fromPrice).toBeNull();
     expect(west.fromPrice).toBeNull();
     expect(southClub.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
+    expect(southGrandstand.days[0]).toMatchObject({
+      buyable: false,
+      sellable: 0,
+      reason: "sold_out",
+    });
     expect(north.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
     expect(west.days[0]).toMatchObject({ buyable: false, sellable: 0, reason: "sold_out" });
     expect(publicPriceCaption("south-club", presentmentOverlay(southClub))).toBe("Sold out");
+    expect(publicPriceCaption("south-grandstand", presentmentOverlay(southGrandstand))).toBe(
+      "Sold out",
+    );
     expect(publicPriceCaption("north-grandstand", presentmentOverlay(north))).toBe("Sold out");
     expect(publicPriceCaption("west-grandstand", presentmentOverlay(west))).toBe("Sold out");
     expect(publicPriceCaption("paddock-club")).toBe("Contact");

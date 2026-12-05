@@ -377,4 +377,28 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
   });
+
+  it("marks South Grandstand sold out with no checkout field", () => {
+    const pkg = getPackage("south-grandstand")!;
+    const overlay = overlayForSlug(
+      [
+        {
+          slug: "south-grandstand",
+          day: "3-day weekend",
+          packageId: "abudhabi-south-grandstand-2026",
+          name: "3 Day South Grandstand Tickets",
+          currency: "USD",
+          unitPrice: 400,
+          sellable: 20,
+          buyable: true,
+          reason: null,
+        },
+      ],
+      "south-grandstand",
+    );
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
+    expect(screen.getByText(WEBSITE_SOLD_OUT_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
+  });
 });
