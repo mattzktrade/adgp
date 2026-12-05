@@ -238,7 +238,7 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.queryByText(/Friday Brunch Skybridge Terrace at AED/)).not.toBeInTheDocument();
   });
 
-  it("marks Skybridge Friday and Sunday sold out and keeps Saturday and 3-day on sale", () => {
+  it("marks every Skybridge day sold out with no checkout field", () => {
     const pkg = getPackage("skybridge-terrace")!;
     const item = (
       day: string,
@@ -276,17 +276,37 @@ describe("CheckoutPanel promo codes", () => {
       "skybridge-terrace",
     );
     render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
-    expect(screen.getByRole("button", { name: /3-day weekend/i })).toHaveClass("border-primary");
-    expect(screen.getByPlaceholderText("Discount code")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveTextContent(/Sold out/i);
-    expect(screen.getByRole("button", { name: /Sunday/i })).toHaveTextContent(/Sold out/i);
-    expect(screen.getByRole("button", { name: /Saturday/i })).toHaveTextContent(/3,500/);
-    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
     expect(screen.getByText(WEBSITE_SOLD_OUT_MESSAGE)).toBeInTheDocument();
-    expect(screen.getByText("This day is sold out")).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
-    expect(screen.getByPlaceholderText("Discount code")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveTextContent(/Sold out/i);
+    expect(screen.getByRole("button", { name: /Saturday/i })).toHaveTextContent(/Sold out/i);
+    expect(screen.getByRole("button", { name: /Sunday/i })).toHaveTextContent(/Sold out/i);
+    expect(screen.getByRole("button", { name: /3-day weekend/i })).toHaveTextContent(/Sold out/i);
+  });
+
+  it("marks Marina Views sold out with no checkout field", () => {
+    const pkg = getPackage("marina-views-brunch")!;
+    const overlay = overlayForSlug(
+      [
+        {
+          slug: "marina-views-brunch",
+          day: "3-day weekend",
+          packageId: "abudhabi-marina-views-brunch-2026",
+          name: "3 Day Marina Views Brunch",
+          currency: "USD",
+          unitPrice: 1500,
+          sellable: 16,
+          buyable: true,
+          reason: null,
+        },
+      ],
+      "marina-views-brunch",
+    );
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
+    expect(screen.getByText(WEBSITE_SOLD_OUT_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pay /i })).not.toBeInTheDocument();
   });
 
   it("defaults Marsa Box to Saturday and marks Friday, Sunday and 3-day sold out", () => {
