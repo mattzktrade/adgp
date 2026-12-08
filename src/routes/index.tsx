@@ -402,8 +402,7 @@ function RegisterSection({
             Tell us what <span className="text-sand">you want.</span>
           </h2>
           <p className="mt-5 max-w-xl text-muted-foreground">
-            Tap a venue, then send the form. Unassigned in our CRM until a consultant picks it up — usually within{" "}
-            {BRAND.responseTime}.
+            Tap a venue, then send the form. A consultant replies within {BRAND.responseTime}.
           </p>
         </Reveal>
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,28rem)] lg:gap-10">
@@ -517,7 +516,7 @@ function Credentials() {
         <Reveal delay={120} className="self-end">
           <CredentialBadges />
           <p className="mt-6 text-muted-foreground">
-            {BRAND.credentials} Register your interest here; 2027 allocation is quoted in writing, not sold from a public cart yet.
+            {BRAND.credentials}
           </p>
           <Link
             to={PATHS.officialAccess}
