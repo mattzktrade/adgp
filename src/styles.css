@@ -176,7 +176,7 @@
 }
 
 @utility chevron-btn {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-radius: var(--radius);
 }
 
 @utility no-scrollbar {
@@ -235,7 +235,7 @@
 }
 
 @utility animate-marquee {
-  animation: marquee 40s linear infinite;
+  animation: marquee 56s linear infinite;
 }
 @utility animate-rise {
   animation: rise 1s cubic-bezier(0.2, 0.7, 0.1, 1) both;

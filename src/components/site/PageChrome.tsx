@@ -41,8 +41,8 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 }
 
 export function EnquireBand({
-  title = "Book your seats",
-  body = `Choose a package, pick the day and the number of guests, and pay securely online. Questions go to ${CONTACT_EMAIL} or WhatsApp.`,
+  title = "Register your interest",
+  body = `Tell us the 2027 venues you want. A consultant replies within one working day. Questions go to ${CONTACT_EMAIL} or WhatsApp.`,
 }: {
   title?: string;
   body?: string;
@@ -55,12 +55,12 @@ export function EnquireBand({
           <h2 className="display mt-4 text-[clamp(2rem,4.5vw,3.75rem)]">{title}</h2>
           <p className="mt-4 text-muted-foreground">{body}</p>
         </div>
-        <Link
-          to={PATHS.packages}
+        <a
+          href="/#register"
           className="chevron-btn bg-primary px-7 py-4 pr-10 font-display text-lg font-bold uppercase tracking-wider text-primary-foreground"
         >
-          View packages
-        </Link>
+          Register interest
+        </a>
       </div>
     </section>
   );
@@ -106,7 +106,7 @@ export function GuideArticle({ guide }: { guide: GuidePage }) {
       title={guide.title}
       lead={guide.lead}
       crumbs={[
-        { label: "Abu Dhabi 2026", to: "/" },
+        { label: "Abu Dhabi 2027", to: "/" },
         { label: "Guides", to: "/guides" },
         { label: guide.eyebrow },
       ]}

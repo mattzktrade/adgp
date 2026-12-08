@@ -96,4 +96,30 @@ describe("Meta Pixel events", () => {
     );
     expect(fbq.mock.calls.filter((call) => call[1] === "Purchase")).toHaveLength(1);
   });
+
+  it("sends generate_lead with interest_year 2027", () => {
+    const fbq = vi.fn();
+    const gtag = vi.fn();
+    vi.stubGlobal("window", Object.assign(window, { fbq, gtag }));
+
+    trackGenerateLead({
+      packageName: "skybridge-terrace, paddock-club",
+      day: "weekend",
+      guests: 2,
+      interestYear: 2027,
+    });
+
+    expect(gtag).toHaveBeenCalledWith("event", "generate_lead", {
+      currency: "AED",
+      package_name: "skybridge-terrace, paddock-club",
+      day: "weekend",
+      guests: 2,
+      interest_year: 2027,
+    });
+    expect(fbq).toHaveBeenCalledWith("track", "Lead", {
+      content_name: "skybridge-terrace, paddock-club",
+      content_category: "weekend",
+      num_items: 2,
+    });
+  });
 });

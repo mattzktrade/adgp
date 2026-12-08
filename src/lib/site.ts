@@ -8,7 +8,7 @@ export const BRAND = {
   shortName: "ZK Sports",
   collection: "ZK Hospitality Collection",
   description:
-    "Official Abu Dhabi Grand Prix 2026 hospitality and tickets from ZK Sports & Entertainment — an F1® Paddock Club™ Authorised Distributor and Yas Marina Circuit Official On-Seller.",
+    "Official Abu Dhabi Grand Prix 2027 hospitality and tickets from ZK Sports & Entertainment — an F1® Paddock Club™ Authorised Distributor and Yas Marina Circuit Official On-Seller. Register your interest for Yas Marina.",
   credentials:
     "F1® Paddock Club™ Authorised Distributor and Yas Marina Circuit Official On-Seller.",
   parentUrl: "https://www.zk-sports.com",
@@ -37,6 +37,12 @@ export const PATHS = {
   faq: "/faq",
   privacy: "/privacy",
 } as const;
+
+/** Homepage register form. Optional interest id pre-ticks a product. */
+export function registerHref(interest?: string) {
+  const query = interest ? `?interest=${encodeURIComponent(interest)}` : "";
+  return `/${query}#register`;
+}
 
 export function absoluteUrl(path = "/"): string {
   if (/^https?:\/\//i.test(path)) return path;

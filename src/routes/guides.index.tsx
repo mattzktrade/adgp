@@ -8,12 +8,12 @@ import { BRAND, PATHS } from "@/lib/site";
 export const Route = createFileRoute("/guides/")({
   head: () =>
     pageHead({
-      title: `Abu Dhabi GP 2026 guides | ${BRAND.shortName}`,
+      title: `Abu Dhabi GP 2027 guides | ${BRAND.shortName}`,
       description: GUIDE_HUB_LEAD,
       path: PATHS.guides,
       jsonLd: [
         breadcrumbJsonLd([
-          { name: "Abu Dhabi GP 2026", path: PATHS.home },
+          { name: "Abu Dhabi GP 2027", path: PATHS.home },
           { name: "Guides", path: PATHS.guides },
         ]),
       ],
@@ -25,9 +25,9 @@ function GuidesIndex() {
   return (
     <GuideLayout
       eyebrow="Decide with facts"
-      title="Abu Dhabi GP 2026 guides"
+      title="Abu Dhabi GP 2027 guides"
       lead={GUIDE_HUB_LEAD}
-      crumbs={[{ label: "Abu Dhabi 2026", to: "/" }, { label: "Guides" }]}
+      crumbs={[{ label: "Abu Dhabi 2027", to: "/" }, { label: "Guides" }]}
     >
       <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
         {GUIDES.map((guide) => (

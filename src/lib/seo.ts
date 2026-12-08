@@ -88,7 +88,7 @@ export function eventJsonLd() {
     "@id": `${SITE_URL}/#event`,
     name: EVENT.officialName,
     description: `${EVENT.name} at ${EVENT.circuit}. Race weekend ${EVENT.raceWeekend}. Fanzone and after-race concerts from ${EVENT.fanOpens}. Official hospitality and tickets from ${BRAND.legalName}.`,
-    startDate: EVENT.startDate,
+    startDate: EVENT.fanStartDate,
     endDate: EVENT.endDate,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
@@ -105,12 +105,11 @@ export function eventJsonLd() {
     },
     organizer: { "@id": `${SITE_URL}/#organization` },
     offers: {
-      "@type": "AggregateOffer",
-      url: absoluteUrl(PATHS.packages),
-      availability: "https://schema.org/LimitedAvailability",
+      "@type": "Offer",
+      url: `${absoluteUrl(PATHS.home)}#register`,
+      availability: "https://schema.org/PreOrder",
       priceCurrency: "AED",
-      description: "Live prices and availability for official and ZK-hosted hospitality.",
-      offerCount: PACKAGES.length,
+      description: "Register interest for official and ZK-hosted Abu Dhabi GP 2027 hospitality. Allocation is quoted in writing.",
     },
   };
 }
@@ -143,8 +142,7 @@ export function faqJsonLd(faqs: FaqItem[]) {
   };
 }
 
-export function productJsonLd(pkg: Pkg, overlay?: PackageOverlay) {
-  const buyable = overlay?.days.find((day) => day.buyable && day.unitPrice > 0);
+export function productJsonLd(pkg: Pkg, _overlay?: PackageOverlay) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -156,16 +154,10 @@ export function productJsonLd(pkg: Pkg, overlay?: PackageOverlay) {
     category: TIERS[pkg.tier].label,
     offers: {
       "@type": "Offer",
-      url: absoluteUrl(packagePath(pkg.slug)),
-      availability: buyable
-        ? "https://schema.org/InStock"
-        : overlay && !overlay.anyBuyable
-          ? "https://schema.org/OutOfStock"
-          : "https://schema.org/LimitedAvailability",
-      priceCurrency: buyable?.currency || "AED",
-      ...(buyable
-        ? { price: buyable.unitPrice }
-        : { description: pkg.slug === "paddock-club" ? "Contact us for availability." : "Sold out or contact us for this package." }),
+      url: `${absoluteUrl(PATHS.home)}?interest=${encodeURIComponent(pkg.slug)}#register`,
+      availability: "https://schema.org/PreOrder",
+      priceCurrency: "AED",
+      description: `Register interest for ${pkg.name} at the ${EVENT.name}. Allocation is quoted in writing.`,
       eligibleDuration: pkg.daysLabel,
     },
   };
@@ -179,7 +171,7 @@ export function videoJsonLd(input: { name: string; description: string; contentU
     description: input.description,
     contentUrl: absoluteUrl(input.contentUrl),
     thumbnailUrl: input.thumbnailUrl ? [absoluteUrl(input.thumbnailUrl)] : undefined,
-    uploadDate: "2026-01-15",
+    uploadDate: "2026-12-08",
   };
 }
 

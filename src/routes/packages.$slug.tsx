@@ -1,39 +1,35 @@
-import { createFileRoute, Link, notFound, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { CheckoutPanel } from "@/components/site/CheckoutPanel";
+import { ContactUs } from "@/components/site/ContactUs";
 import { FaqList } from "@/components/site/FaqList";
 import { Breadcrumbs } from "@/components/site/PageChrome";
 import { PackageMedia } from "@/components/site/PackageMedia";
-import { Countdown, Eyebrow, Footer, Nav, Reveal } from "@/components/site/parts";
+import { Eyebrow, Footer, Nav, Reveal } from "@/components/site/parts";
 import { trackViewContent } from "@/lib/analytics";
-import { availabilityLabel, formatMoney, formatPresentment, formatPresentmentPaid, preferredDayPrice } from "@/lib/crm-catalog";
-import { PRESENTMENT_CURRENCY, presentmentPaidAed } from "@/lib/money";
-import { loadPackageStorefront } from "@/lib/storefront";
-import { dayLabelFor, EVENT, getPackage, PACKAGES, relatedGuideFor, TIERS } from "@/lib/packages";
-import { promoCodeFromSearch, quoteLandingOffer } from "@/lib/promo";
+import { interestIdForPackage } from "@/lib/interest";
+import { EVENT, getPackage, PACKAGES, relatedGuideFor, TIERS } from "@/lib/packages";
 import { breadcrumbJsonLd, faqJsonLd, pageHead, productJsonLd, videoJsonLd } from "@/lib/seo";
-import { BRAND, PATHS, packagePath } from "@/lib/site";
+import { BRAND, PATHS, packagePath, registerHref } from "@/lib/site";
 
 export const Route = createFileRoute("/packages/$slug")({
   loader: async ({ params }) => {
     const pkg = getPackage(params.slug);
     if (!pkg) throw notFound();
-    const storefront = await loadPackageStorefront({ data: { slug: pkg.slug } });
-    return { pkg, overlay: storefront.overlay, checkoutEnabled: storefront.checkoutEnabled };
+    return { pkg };
   },
   head: ({ loaderData }) =>
     loaderData
       ? pageHead({
-          title: `${loaderData.pkg.name} hospitality — Abu Dhabi GP 2026 | ${BRAND.shortName}`,
+          title: `${loaderData.pkg.name} hospitality — Abu Dhabi GP 2027 | ${BRAND.shortName}`,
           description: loaderData.pkg.metaDescription,
           path: packagePath(loaderData.pkg.slug),
           image: loaderData.pkg.image,
           imageAlt: `${loaderData.pkg.name} at ${EVENT.circuit}`,
           jsonLd: [
-            productJsonLd(loaderData.pkg, loaderData.overlay),
+            productJsonLd(loaderData.pkg),
             faqJsonLd(loaderData.pkg.faqs),
             breadcrumbJsonLd([
-              { name: "Abu Dhabi GP 2026", path: PATHS.home },
+              { name: "Abu Dhabi GP 2027", path: PATHS.home },
               { name: "Packages", path: PATHS.packages },
               { name: loaderData.pkg.name, path: packagePath(loaderData.pkg.slug) },
             ]),
@@ -59,46 +55,19 @@ export const Route = createFileRoute("/packages/$slug")({
 });
 
 function PackagePage() {
-  const { pkg: p, overlay, checkoutEnabled } = Route.useLoaderData();
-  const location = useRouterState({ select: (state) => state.location });
-  const promoCode =
-    promoCodeFromSearch(location.search) ??
-    promoCodeFromSearch((location as { searchStr?: string }).searchStr) ??
-    (typeof window !== "undefined" ? promoCodeFromSearch(window.location.search) : undefined);
-  const landingOffer = quoteLandingOffer({ code: promoCode, slug: p.slug, days: overlay.days });
-  const landingPaidAed = landingOffer
-    ? presentmentPaidAed(landingOffer.quote.listUnitPrice, landingOffer.quote.unitPrice, landingOffer.quote.percent)
-    : null;
+  const { pkg: p } = Route.useLoaderData();
   const guide = relatedGuideFor(p);
   const related = PACKAGES.filter((x) => x.slug !== p.slug && x.tier === p.tier)
     .concat(PACKAGES.filter((x) => x.tier !== p.tier))
     .slice(0, 3);
-  const heroPrice = preferredDayPrice(overlay);
-  const viewValue = landingPaidAed ?? heroPrice?.amount;
-  const viewCurrency = landingOffer ? PRESENTMENT_CURRENCY : heroPrice?.currency;
+  const interest = interestIdForPackage(p.slug);
   useEffect(() => {
     trackViewContent({
       contentName: p.name,
       contentId: p.slug,
       contentCategory: TIERS[p.tier].label,
-      value: viewValue,
-      currency: viewCurrency,
     });
-  }, [p.name, p.slug, p.tier, viewValue, viewCurrency]);
-  const availabilityText = heroPrice
-    ? `${formatMoney(heroPrice.amount, heroPrice.currency)} · ${availabilityLabel(heroPrice.sellable, heroPrice.buyable)}`
-    : overlay.anyBuyable
-      ? availabilityLabel(Math.max(...overlay.days.map((d) => d.sellable), 0), true)
-      : p.slug === "paddock-club"
-        ? "Contact us"
-        : "Limited allocation";
-  const landingDayLabel = landingOffer ? dayLabelFor(p.slug, landingOffer.day) : null;
-  const landingListLabel = landingOffer
-    ? formatPresentment(landingOffer.quote.listUnitPrice, landingOffer.listCurrency)
-    : null;
-  const landingPaidLabel = landingOffer
-    ? formatPresentmentPaid(landingOffer.quote.listUnitPrice, landingOffer.quote.unitPrice, landingOffer.quote.percent)
-    : null;
+  }, [p.name, p.slug, p.tier]);
 
   return (
     <div className="min-h-svh pb-20 md:pb-0">
@@ -127,7 +96,7 @@ function PackagePage() {
           <div className="mb-8 hidden md:block">
             <Breadcrumbs
               items={[
-                { label: "Abu Dhabi 2026", to: "/" },
+                { label: "Abu Dhabi 2027", to: "/" },
                 { label: "Packages", to: "/packages" },
                 { label: p.name },
               ]}
@@ -141,28 +110,13 @@ function PackagePage() {
               ["Location", p.where],
               ["Race days", EVENT.dates],
               ["Format", p.hosted ? "ZK hosted" : "Official"],
+              ["2027", "Register interest"],
             ].map(([k, v]) => (
               <div key={k} className="border-b border-foreground/15 py-4 pr-4 md:border-b-0">
                 <div className="eyebrow text-muted-foreground">{k}</div>
                 <div className="mt-1.5 text-sm md:text-base">{v}</div>
               </div>
             ))}
-            <div className="border-b border-foreground/15 py-4 pr-4 md:border-b-0">
-              <div className="eyebrow text-muted-foreground">Availability</div>
-              {landingOffer && landingListLabel && landingPaidLabel && landingDayLabel ? (
-                <div className="mt-1.5 text-sm md:text-base">
-                  <div className="text-muted-foreground line-through">{landingListLabel}</div>
-                  <div>
-                    {landingPaidLabel} · {landingDayLabel}
-                  </div>
-                  <div className="text-muted-foreground">
-                    {availabilityLabel(landingOffer.sellable, landingOffer.buyable)}
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-1.5 text-sm md:text-base">{availabilityText}</div>
-              )}
-            </div>
           </div>
         </div>
       </section>
@@ -218,17 +172,27 @@ function PackagePage() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">Session times follow the official 2026 schedule and may change.</p>
+            <p className="mt-4 text-xs text-muted-foreground">Session times follow the official 2027 schedule and may change.</p>
           </div>
         </div>
 
         <aside id="enquire" className="scroll-mt-28">
           <div className="lg:sticky lg:top-28">
-            <CheckoutPanel pkg={p} overlay={overlay} checkoutEnabled={checkoutEnabled} initialPromoCode={promoCode} />
-            <div className="mt-4 border border-border bg-card p-7">
-              <div className="eyebrow text-muted-foreground">Lights out in</div>
-              <div className="mt-3">
-                <Countdown compact />
+            <div className="border border-border bg-card">
+              <div className="kerb h-1 w-full" />
+              <div className="p-7">
+                <div className="eyebrow text-muted-foreground">Abu Dhabi GP 2027</div>
+                <div className="display mt-3 text-3xl">{p.name}</div>
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Register your interest for this venue. A consultant replies within {BRAND.responseTime} with allocation and a written quote. Nothing is charged on the form.
+                </p>
+                <a
+                  href={registerHref(interest)}
+                  className="chevron-btn mt-7 block bg-primary py-4 pr-4 text-center font-display text-lg font-bold uppercase tracking-wider text-primary-foreground"
+                >
+                  Register interest
+                </a>
+                <ContactUs />
               </div>
             </div>
             <div className="mt-4 flex items-start gap-3 border border-border p-5 text-sm text-muted-foreground">
@@ -304,23 +268,10 @@ function PackagePage() {
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-border bg-background/95 px-5 py-3 backdrop-blur-xl md:hidden">
         <div className="min-w-0">
           <div className="truncate font-display text-lg font-bold uppercase">{p.name}</div>
-          <div className="text-xs text-muted-foreground">
-            {landingOffer && landingListLabel && landingPaidLabel && landingDayLabel ? (
-              <>
-                <span className="mr-2 line-through">{landingListLabel}</span>
-                {landingPaidLabel} · {landingDayLabel}
-              </>
-            ) : heroPrice ? (
-              formatMoney(heroPrice.amount, heroPrice.currency)
-            ) : p.slug === "paddock-club" ? (
-              "Contact us"
-            ) : (
-              "Limited allocation"
-            )}
-          </div>
+          <div className="text-xs text-muted-foreground">2027 · Register interest</div>
         </div>
-        <a href="#enquire" className="shrink-0 bg-primary px-5 py-3 font-display font-bold uppercase text-primary-foreground">
-          {checkoutEnabled && overlay.anyBuyable ? "Buy" : "Contact"}
+        <a href={registerHref(interest)} className="chevron-btn shrink-0 bg-primary px-5 py-3 font-display font-bold uppercase text-primary-foreground">
+          Register
         </a>
       </div>
     </div>

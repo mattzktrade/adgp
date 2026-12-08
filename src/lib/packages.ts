@@ -50,24 +50,24 @@ export type Pkg = {
 };
 
 export const EVENT = {
-  name: "Abu Dhabi Grand Prix 2026",
-  officialName: "Formula 1® Etihad Airways Abu Dhabi Grand Prix 2026",
+  name: "Abu Dhabi Grand Prix 2027",
+  officialName: "Formula 1® L'IMAD Abu Dhabi Grand Prix 2027",
   circuit: "Yas Marina Circuit",
-  /** Race days — practice, qualifying and the Grand Prix. */
-  dates: "04 – 06 Dec 2026",
-  raceWeekend: "4–6 December 2026",
-  fanWeekend: "Thursday 3 – Sunday 6 December 2026",
-  fanOpens: "Thursday 3 December 2026",
-  lightsOutUtc: "2026-12-06T13:00:00Z",
-  lightsOutLabel: "Sunday 6 December 2026, 17:00 GST",
-  startDate: "2026-12-04",
-  endDate: "2026-12-06",
-  fanStartDate: "2026-12-03",
+  /** Race days — sprint weekend sessions and the Grand Prix. */
+  dates: "10 – 12 Dec 2027",
+  raceWeekend: "10–12 December 2027",
+  fanWeekend: "Thursday 9 – Sunday 12 December 2027",
+  fanOpens: "Thursday 9 December 2027",
+  lightsOutUtc: "2027-12-12T13:00:00Z",
+  lightsOutLabel: "Sunday 12 December 2027, 17:00 GST (provisional)",
+  startDate: "2027-12-10",
+  endDate: "2027-12-12",
+  fanStartDate: "2027-12-09",
   weekend: [
-    ["Thu 03", "Fanzone opens", "After-race concert"],
-    ["Fri 04", "Free practice", "After-race concert"],
-    ["Sat 05", "Qualifying", "After-race concert"],
-    ["Sun 06", "Grand Prix · 17:00", "Season finale"],
+    ["Thu 09", "Fanzone opens", "Evanescence"],
+    ["Fri 10", "Practice · Sprint Qualifying", "After-race concert"],
+    ["Sat 11", "Sprint · Qualifying", "After-race concert"],
+    ["Sun 12", "Grand Prix · 17:00", "Season finale"],
   ] as const,
 };
 
@@ -87,15 +87,15 @@ export const PACKAGES: Pkg[] = [
     where: "W Abu Dhabi · T11–14",
     headline: "Watch the race from above it",
     sub: "The only hospitality venue built over the track. The cars pass directly beneath you.",
-    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2026 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Book Friday Brunch, Saturday, Sunday or the full 4–6 December weekend with live prices on this page.",
+    lead: "Skybridge Terrace is ZK Sports & Entertainment’s over-track hospitality venue at the 2027 Abu Dhabi Grand Prix — the only lounge built above Yas Marina Circuit, spanning Turns 11–14 at W Abu Dhabi. Register your interest for Friday Brunch, Saturday, Sunday or the full 10–12 December weekend.",
     description:
       "Skybridge Terrace spans Yas Marina Circuit at W Abu Dhabi – Yas Island. The cars pass directly beneath you through Turns 11 to 14, with the superyachts of Yas Marina on the other side. ZK hosts this room: glass lounge, open-air terrace, chef stations and an open bar, with F1 legends and expert hosts on the floor. It is built for guests who want a venue no other seller can copy — couples, private groups and companies who want the picture of the season finale taken from above the cars.",
     bestFor: "Guests who want the only view from over the track",
     daysLabel: "Friday Brunch, Saturday, Sunday or 3-day weekend",
     metaDescription:
-      "Skybridge Terrace hospitality at Yas Marina Circuit — the only Abu Dhabi GP 2026 venue built over the track at Turns 11–14, hosted by ZK Sports. Live prices on the package page.",
+      "Skybridge Terrace hospitality at Yas Marina Circuit — the only Abu Dhabi GP 2027 venue built over the track at Turns 11–14, hosted by ZK Sports. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
-      { k: "3 Days", v: "Practice, qualifying & race" },
+      { k: "3 Days", v: "Sprint weekend & race" },
       { k: "T11–T14", v: "Four corners in view" },
       { k: "Lounge+", v: "Glass lounge & open-air terrace" },
       { k: "Open bar", v: "Cocktails, champagne, wine & beer" },
@@ -113,7 +113,7 @@ export const PACKAGES: Pkg[] = [
       {
         group: "Your visit",
         q: "When is Skybridge Terrace open?",
-        a: "Friday 4 to Sunday 6 December 2026, 12pm–8pm daily.",
+        a: "Friday 10 to Sunday 12 December 2027, 12pm–8pm daily. Hours follow the official 2027 programme.",
       },
       {
         group: "Your visit",
@@ -168,7 +168,7 @@ export const PACKAGES: Pkg[] = [
       {
         group: "After-race concerts",
         q: "Who is performing?",
-        a: "Fri 4 Dec: Jennifer Lopez & Alex Warren\nSat 5 Dec: Imagine Dragons\nSun 6 Dec: The Chainsmokers & The Script",
+        a: "Thu 9 Dec: Evanescence at Etihad Live. Friday–Sunday after-race concerts for 2027 are announced by the promoter — we confirm access with your tickets.",
       },
       {
         group: "After-race concerts",
@@ -205,13 +205,13 @@ export const PACKAGES: Pkg[] = [
     where: "Marina Grandstand · T8–11",
     headline: "Returning after a sold-out year",
     sub: "A covered lounge above the F2 garages — the track, the superyachts and the iconic W Hotel.",
-    lead: "Marsa Box is ZK Sports & Entertainment’s covered lounge above the F2 garages at the Marina Grandstand, looking over Turns 8–11, Yas Marina and the W Hotel. It returns for the 2026 Abu Dhabi Grand Prix after a sold-out year and can be booked by day or as a 4–6 December weekend.",
+    lead: "Marsa Box is ZK Sports & Entertainment’s covered lounge above the F2 garages at the Marina Grandstand, looking over Turns 8–11, Yas Marina and the W Hotel. It returns for the 2027 Abu Dhabi Grand Prix after a sold-out year and can be booked by day or as a 10–12 December weekend.",
     description:
       "Marsa Box sits inside the Marina Grandstand above the F2 garages — a wide-angle view of Turns 8–11 with the superyachts and the W Hotel in the same frame. ZK hosts the room: live cooking, champagne, racing simulators, DJs and Yasalam concert access. It is built for individuals and companies who want a lively hosted lounge rather than a reserved grandstand seat, and for groups who missed it when 2025 sold through.",
     bestFor: "Corporate groups who want a lively marina lounge",
     daysLabel: "Friday Brunch, Saturday, Sunday or 3-day weekend",
     metaDescription:
-      "Marsa Box hospitality at Yas Marina Circuit — a ZK-hosted lounge above the F2 garages for the 2026 Abu Dhabi Grand Prix, returning after a sold-out year. Live prices on the package page.",
+      "Marsa Box hospitality at Yas Marina Circuit — a ZK-hosted lounge above the F2 garages for the 2027 Abu Dhabi Grand Prix, returning after a sold-out year. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "T8–T11", v: "Wide-angle views" },
       { k: "3 Days", v: "Friday to Sunday" },
@@ -233,7 +233,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Was Marsa Box sold out last year?",
-        a: "Yes. The 2025 allocation sold through. 2026 inventory is limited again — request availability rather than assuming walk-up space.",
+        a: "Yes. The 2025 allocation sold through, and 2026 ran tight again. Register your interest for 2027 rather than assuming walk-up space.",
       },
       {
         q: "Can I book Marsa Box by the day?",
@@ -277,16 +277,16 @@ export const PACKAGES: Pkg[] = [
     where: "Yas Marina · T8–11",
     headline: "Sundowners at the sharp end",
     sub: "Sweeping views of Turns 8–11, free-flowing champagne and Yasalam concert access.",
-    lead: "Velocity Terrace is ZK Sports & Entertainment’s open terrace at Yas Marina for the 2026 Abu Dhabi Grand Prix, looking across Turns 8–11 with champagne, dining and Yasalam concert access. Guests are 16 and over. Book a single day or the 4–6 December weekend with live prices on this page.",
+    lead: "Velocity Terrace is ZK Sports & Entertainment’s open terrace at Yas Marina for the 2027 Abu Dhabi Grand Prix, looking across Turns 8–11 with champagne, dining and Yasalam concert access. Guests are 16 and over. Register your interest for a single day or the 10–12 December weekend.",
     description:
       "Velocity Terrace hospitality at Yas Marina with sweeping views of Turns 8–11, gourmet dining, premium open bar, live entertainment, racing simulators and Yasalam concert access. Guests aged 16 and over. ZK hosts the terrace — it is the more open-air sibling of Marsa Box, aimed at groups who want sundowners and a wide view of the marina corners rather than a fully enclosed lounge.",
     bestFor: "Groups who want an open terrace and champagne",
     daysLabel: "Friday, Saturday, Sunday or 3-day weekend",
     metaDescription:
-      "Velocity Terrace hospitality at Yas Marina Circuit — Turns 8–11, champagne and Yasalam access for the 2026 Abu Dhabi Grand Prix. Hosted by ZK Sports. Ages 16+. Live prices on the package page.",
+      "Velocity Terrace hospitality at Yas Marina Circuit — Turns 8–11, champagne and Yasalam access for the 2027 Abu Dhabi Grand Prix. Hosted by ZK Sports. Ages 16+. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "8–11", v: "Turns in view" },
-      { k: "3 Days", v: "04 – 06 Dec" },
+      { k: "3 Days", v: "10 – 12 Dec" },
       { k: "Champagne", v: "Free-flowing" },
       { k: "Yasalam", v: "After-race concerts" },
     ],
@@ -304,7 +304,7 @@ export const PACKAGES: Pkg[] = [
       {
         group: "Your visit",
         q: "When is Velocity Terrace open?",
-        a: "Friday 4 to Sunday 6 December 2026, 12pm–8pm daily.",
+        a: "Friday 10 to Sunday 12 December 2027, 12pm–8pm daily. Hours follow the official 2027 programme.",
       },
       {
         group: "Your visit",
@@ -363,7 +363,7 @@ export const PACKAGES: Pkg[] = [
       {
         group: "After-race concerts",
         q: "Who is performing?",
-        a: "Fri 4 Dec: Jennifer Lopez & Alex Warren\nSat 5 Dec: Imagine Dragons\nSun 6 Dec: The Chainsmokers & The Script",
+        a: "Thu 9 Dec: Evanescence at Etihad Live. Friday–Sunday after-race concerts for 2027 are announced by the promoter — we confirm access with your tickets.",
       },
       {
         group: "After-race concerts",
@@ -398,13 +398,13 @@ export const PACKAGES: Pkg[] = [
     where: "The Paddock · Pit lane",
     headline: "Three days in the paddock",
     sub: "Step behind the scenes of every battle, every pit stop, every decision that defines a season.",
-    lead: "F1® Paddock Club™ at the 2026 Abu Dhabi Grand Prix is official Formula 1 hospitality above the pit lane at Yas Marina Circuit, sold by ZK Sports & Entertainment as an authorised Paddock Club distributor. The standard package is the 4–6 December weekend; we can also request Team, Legend and House 44 suites. Contact us for availability.",
+    lead: "F1® Paddock Club™ at the 2027 Abu Dhabi Grand Prix is official Formula 1 hospitality above the pit lane at Yas Marina Circuit, sold by ZK Sports & Entertainment as an authorised Paddock Club distributor. The standard package is the 10–12 December weekend; we can also request Team, Legend and House 44 suites. Contact us for availability.",
     description:
       "Immerse yourself in the world of Formula 1®. Unique insights from true legends of the sport, and a front-row seat to what makes an F1® team tick. The Club sits over the pit lane and the start-finish straight — pit stops, the race start and the podium. ZK Sports is an F1® Paddock Club™ Authorised Distributor. We can also access Paddock Club™ options such as Teams, House 44, Legend and more when allocation exists. This is the official inner-circle product, not a ZK-hosted lounge.",
     bestFor: "Guests who want official pit-lane access",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "Official F1® Paddock Club™ for the 2026 Abu Dhabi Grand Prix at Yas Marina Circuit, sold by ZK Sports as an authorised distributor. Team, Legend and House 44 options on request.",
+      "Official F1® Paddock Club™ for the 2027 Abu Dhabi Grand Prix at Yas Marina Circuit, sold by ZK Sports as an authorised distributor. Team, Legend and House 44 options on request.",
     stats: [
       { k: "Pit lane", v: "Aramco F1® Pit Lane Walk" },
       { k: "Live Q&A", v: "Drivers & ambassadors" },
@@ -424,7 +424,7 @@ export const PACKAGES: Pkg[] = [
     faqs: [
       {
         q: "What is included in Paddock Club at Abu Dhabi?",
-        a: "3-day Club access, the Aramco F1® Pit Lane Walk, a guided track tour, driver and ambassador Q&As, the Club Lounge, pit-straight views, dining and entertainment. Your consultant confirms the exact 2026 inclusions in writing before you pay.",
+        a: "3-day Club access, the Aramco F1® Pit Lane Walk, a guided track tour, driver and ambassador Q&As, the Club Lounge, pit-straight views, dining and entertainment. Your consultant confirms the exact 2027 inclusions in writing before you pay.",
       },
       {
         q: "Can ZK book Team, Legend or House 44 suites?",
@@ -432,7 +432,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Is Paddock Club sold as a single day?",
-        a: "The package on this page is the 3-day weekend of 4–6 December 2026. If a single-day Club option is released, your consultant will offer it.",
+        a: "The package on this page is the 3-day weekend of 10–12 December 2027. If a single-day Club option is released, your consultant will offer it.",
       },
       {
         q: "How do I know ZK is an authorised seller?",
@@ -459,13 +459,13 @@ export const PACKAGES: Pkg[] = [
     where: "Longest straight",
     headline: "Roka, on the longest straight",
     sub: "Contemporary Japanese hospitality overlooking the circuit's fastest moments.",
-    lead: "Club 58 is official Abu Dhabi Grand Prix 2026 hospitality on Yas Marina’s longest straight: Roka Japanese dining, an indoor suite with table seating, and a balcony over cars at full speed. Sold as a 4–6 December weekend by ZK Sports, a Yas Marina official onseller. Live prices on the package page.",
+    lead: "Club 58 is official Abu Dhabi Grand Prix 2027 hospitality on Yas Marina’s longest straight: Roka Japanese dining, an indoor suite with table seating, and a balcony over cars at full speed. Sold as a 10–12 December weekend by ZK Sports, a Yas Marina official onseller. Register your interest for 2027 — we come back with allocation and a written quote.",
     description:
       "Roka's acclaimed cuisine, an elegant indoor suite with table seating and signature cocktails, and a balcony over high-speed racing. Club 58 is official circuit hospitality, not a ZK-hosted lounge — we sell it as an authorised onseller. After-race concerts at Etihad Park, Fanzone access and a themed attraction day are part of the official ticket. It suits guests who want a quieter table, Japanese food, and the longest straight rather than the pit lane or the marina corners.",
     bestFor: "Guests who want Roka dining over the longest straight",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "Club 58 hospitality at the 2026 Abu Dhabi Grand Prix — Roka Japanese dining and balcony views over Yas Marina’s longest straight. Official tickets via ZK Sports. Live prices on the package page.",
+      "Club 58 hospitality at the 2027 Abu Dhabi Grand Prix — Roka Japanese dining and balcony views over Yas Marina’s longest straight. Official tickets via ZK Sports. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "Roka", v: "Japanese dining" },
       { k: "Suite", v: "Indoor, table seating" },
@@ -488,7 +488,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "What food is served at Club 58?",
-        a: "Roka’s contemporary Japanese menu with signature cocktails. Exact 2026 menus are confirmed closer to the weekend.",
+        a: "Roka’s contemporary Japanese menu with signature cocktails. Exact 2027 menus are confirmed closer to the weekend.",
       },
       {
         q: "Is Club 58 a grandstand seat or a suite?",
@@ -500,7 +500,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Can I book Club 58 for one day?",
-        a: "No. This package is the 3-day weekend of 4–6 December 2026.",
+        a: "No. This package is the 3-day weekend of 10–12 December 2027.",
       },
     ],
     image: media("/gallery/club58-suite.jpg"),
@@ -520,13 +520,13 @@ export const PACKAGES: Pkg[] = [
     where: "Marina Grandstand",
     headline: "Brunch with the superyachts",
     sub: "Gourmet dining with Yas Marina and the illuminated W Abu Dhabi as your backdrop.",
-    lead: "Marina Views Brunch is official 2026 Abu Dhabi Grand Prix hospitality in the Marina Grandstand: unreserved table seating, gourmet dining, and views of Yas Marina and the W Hotel. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "Marina Views Brunch is official 2027 Abu Dhabi Grand Prix hospitality in the Marina Grandstand: unreserved table seating, gourmet dining, and views of Yas Marina and the W Hotel. ZK Sports sells the 10–12 December weekend as a Yas Marina official onseller. Register your interest for 2027 — we come back with allocation and a written quote.",
     description:
       "Premium hospitality, gourmet dining and views of Yas Marina and its challenging corners, with after-race concerts and official weekend benefits. The venue is air-conditioned with unreserved table seating — a calmer official product than ZK’s hosted Marsa Box in the same grandstand. Opening Thursday access to the Fanzone and West Oasis is included with the official ticket, alongside a themed-attraction day.",
     bestFor: "Guests who want a marina brunch without a takeover",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "Marina Views Brunch at the 2026 Abu Dhabi Grand Prix — official hospitality in the Marina Grandstand with Yas Marina and W Hotel views. Sold by ZK Sports. Live prices on the package page.",
+      "Marina Views Brunch at the 2027 Abu Dhabi Grand Prix — official hospitality in the Marina Grandstand with Yas Marina and W Hotel views. Sold by ZK Sports. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "Marina", v: "Superyacht views" },
       { k: "A/C", v: "Luxury venue" },
@@ -553,7 +553,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "What days does the package cover?",
-        a: "The 3-day race weekend of 4–6 December 2026, plus Thursday Fanzone and West Oasis access and after-race concerts Thursday to Sunday.",
+        a: "The 3-day race weekend of 10–12 December 2027, plus Thursday Fanzone and West Oasis access and after-race concerts Thursday to Sunday.",
       },
       {
         q: "How does it compare to Marsa Box?",
@@ -580,13 +580,13 @@ export const PACKAGES: Pkg[] = [
     where: "Turn 9 · Marsa Corner",
     headline: "Celebration, meet comfort",
     sub: "Side-by-side battles at Marsa Corner, then retreat to the air-conditioned lounge.",
-    lead: "South Club is official 2026 Abu Dhabi Grand Prix hospitality at Turn 9 (Marsa Corner): a grandstand seat plus an air-conditioned lounge with à la carte dining and a cash bar. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "South Club is official 2027 Abu Dhabi Grand Prix hospitality at Turn 9 (Marsa Corner): a grandstand seat plus an air-conditioned lounge with à la carte dining and a cash bar. ZK Sports sells the 10–12 December weekend as a Yas Marina official onseller. Register your interest for 2027 — we come back with allocation and a written quote.",
     description:
       "The blend of a race seat and a lounge. You watch side-by-side battles at the Turn 9 hairpin, then step into the air-conditioned South Club for à la carte dining and a cash bar — food and drink are not an open bar. It is the step up from a South Grandstand ticket when you want shade, a table and a reserved seat in the same sector.",
     bestFor: "Fans who want a Turn 9 seat plus a lounge",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "South Club hospitality at the 2026 Abu Dhabi Grand Prix — Turn 9 Marsa Corner views, a grandstand seat and an air-conditioned lounge. Official tickets via ZK Sports. Live prices on the package page.",
+      "South Club hospitality at the 2027 Abu Dhabi Grand Prix — Turn 9 Marsa Corner views, a grandstand seat and an air-conditioned lounge. Official tickets via ZK Sports. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "T9", v: "Marsa Corner" },
       { k: "Lounge", v: "Air-conditioned" },
@@ -621,7 +621,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Is it sold by the day?",
-        a: "No. South Club is the 3-day weekend of 4–6 December 2026.",
+        a: "No. South Club is the 3-day weekend of 10–12 December 2027.",
       },
     ],
     image: media("/south grandstand/ADGP_Web_South_1920x694px_V2.jpg"),
@@ -639,13 +639,13 @@ export const PACKAGES: Pkg[] = [
     where: "Turn 9 · Marsa Corner",
     headline: "The final-sector fight",
     sub: "High-speed, side-by-side battles with the yachts and W Abu Dhabi as backdrop.",
-    lead: "South Grandstand is an official 2026 Abu Dhabi Grand Prix seat at Turn 9, Marsa Corner — the final-sector hairpin with the marina and W Hotel behind the cars. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "South Grandstand is an official 2027 Abu Dhabi Grand Prix seat at Turn 9, Marsa Corner — the final-sector hairpin with the marina and W Hotel behind the cars. ZK Sports sells the 10–12 December weekend as a Yas Marina official onseller. Register your interest for 2027 — we come back with allocation and a written quote.",
     description:
       "High-speed, side-by-side battles in the final sector, with the yachts and W Abu Dhabi as backdrop. This is a grandstand ticket, not a hospitality lounge: you get a seat of your choice, after-race concerts Thursday to Sunday, Fanzone and Oasis access, and a themed-attraction day. Step up to South Club if you want the same view plus an air-conditioned lounge.",
     bestFor: "Fans who want Turn 9 battles without hospitality pricing",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "South Grandstand tickets for the 2026 Abu Dhabi Grand Prix at Turn 9, Marsa Corner — official Yas Marina seats via ZK Sports, with concerts and Fanzone. Live prices on the package page.",
+      "South Grandstand tickets for the 2027 Abu Dhabi Grand Prix at Turn 9, Marsa Corner — official Yas Marina seats via ZK Sports, with concerts and Fanzone. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "T9", v: "Marsa Corner" },
       { k: "3 Days", v: "Grandstand ticket" },
@@ -672,7 +672,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Is it a single-day ticket?",
-        a: "No. South Grandstand on this site is the 3-day weekend of 4–6 December 2026.",
+        a: "No. South Grandstand on this site is the 3-day weekend of 10–12 December 2027.",
       },
     ],
     image: media("/south grandstand/ADGP_Web_South_1920x694px_V2.jpg"),
@@ -690,13 +690,13 @@ export const PACKAGES: Pkg[] = [
     where: "Turn 5 · Hairpin",
     headline: "Brake. Battle. Blast.",
     sub: "Heavy braking and wheel-to-wheel racing before the longest straight.",
-    lead: "North Grandstand is an official 2026 Abu Dhabi Grand Prix seat at Turn 5, the hairpin before Yas Marina’s longest straight, next to the Etihad Park concerts. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "North Grandstand is an official 2027 Abu Dhabi Grand Prix seat at Turn 5, the hairpin before Yas Marina’s longest straight, next to the Etihad Park concerts. ZK Sports sells the 10–12 December weekend as a Yas Marina official onseller. Register your interest for 2027 — we come back with allocation and a written quote.",
     description:
       "Heavy braking and wheel-to-wheel battles before the cars blast onto the longest straight. Easy access to the concerts at Etihad Park. This is a grandstand ticket with after-race concerts, Fanzone and a themed-attraction day — not a lounge. Choose it if the hairpin and a short walk to the stage matter more than marina or pit-lane views.",
     bestFor: "Fans who want the Turn 5 hairpin next to the concerts",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "North Grandstand tickets for the 2026 Abu Dhabi Grand Prix at Turn 5 — official Yas Marina seats beside Etihad Park, sold by ZK Sports. Live prices on the package page.",
+      "North Grandstand tickets for the 2027 Abu Dhabi Grand Prix at Turn 5 — official Yas Marina seats beside Etihad Park, sold by ZK Sports. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "T5", v: "Hairpin" },
       { k: "3 Days", v: "Grandstand ticket" },
@@ -723,7 +723,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Can I buy Friday only?",
-        a: "Not on this page. North Grandstand is the 3-day weekend of 4–6 December 2026.",
+        a: "Not on this page. North Grandstand is the 3-day weekend of 10–12 December 2027.",
       },
     ],
     image: media("/north grandstand/ADGP_Web_North_1920x694px_V2.jpg"),
@@ -740,13 +740,13 @@ export const PACKAGES: Pkg[] = [
     where: "Longest straight · T6–7",
     headline: "300 km/h, then the lunge",
     sub: "Cars at full speed, then high-stakes overtaking into Turns 6 and 7.",
-    lead: "West Grandstand is an official 2026 Abu Dhabi Grand Prix seat on Yas Marina’s longest straight, looking at Turns 6 and 7 — one of the circuit’s main overtaking zones. ZK Sports sells the 4–6 December weekend as a Yas Marina official onseller. Live prices on the package page.",
+    lead: "West Grandstand is an official 2027 Abu Dhabi Grand Prix seat on Yas Marina’s longest straight, looking at Turns 6 and 7 — one of the circuit’s main overtaking zones. ZK Sports sells the 10–12 December weekend as a Yas Marina official onseller. Register your interest for 2027 — we come back with allocation and a written quote.",
     description:
       "Cars at 300+ km/h on the longest straight, then high-stakes overtaking into Turns 6 and 7. West is the stand most first-time visitors ask about when they want racing rather than the start-finish ceremony. It is a seat, not a lounge: concerts, Fanzone and a themed-attraction day are included. Club 58 sits over the same straight if you want Roka and a suite instead.",
     bestFor: "Fans who want 300 km/h and the Turn 6–7 overtaking zone",
     daysLabel: "3-day weekend only",
     metaDescription:
-      "West Grandstand tickets for the 2026 Abu Dhabi Grand Prix — official Yas Marina seats on the longest straight at Turns 6–7, sold by ZK Sports. Live prices on the package page.",
+      "West Grandstand tickets for the 2027 Abu Dhabi Grand Prix — official Yas Marina seats on the longest straight at Turns 6–7, sold by ZK Sports. Register your interest for 2027 — we come back with allocation and a written quote.",
     stats: [
       { k: "300+", v: "km/h" },
       { k: "T6–T7", v: "Overtaking zone" },
@@ -773,7 +773,7 @@ export const PACKAGES: Pkg[] = [
       },
       {
         q: "Is it sold as a single day?",
-        a: "No. West Grandstand on this site is the 3-day weekend of 4–6 December 2026.",
+        a: "No. West Grandstand on this site is the 3-day weekend of 10–12 December 2027.",
       },
     ],
     image: media("/west grandstand/ADGP_Web_West_Grandstand_1920x694px_V2.jpg"),
@@ -786,6 +786,21 @@ export const PACKAGES: Pkg[] = [
 ];
 
 export const getPackage = (slug: string) => PACKAGES.find((p) => p.slug === slug);
+
+/** Public list on the homepage, footer and compare table. Club 58, Marina Views and South Club stay on their own pages. */
+export const LANDING_PACKAGE_SLUGS = [
+  "skybridge-terrace",
+  "marsa-box",
+  "velocity-terrace",
+  "paddock-club",
+  "south-grandstand",
+  "north-grandstand",
+  "west-grandstand",
+] as const;
+
+export const LANDING_PACKAGES = PACKAGES.filter((pkg) =>
+  (LANDING_PACKAGE_SLUGS as readonly string[]).includes(pkg.slug),
+);
 
 const FLEXIBLE_DAY_SLUGS = new Set(["skybridge-terrace", "marsa-box", "velocity-terrace"]);
 const FRIDAY_BRUNCH_SLUGS = new Set(["skybridge-terrace", "marsa-box"]);

@@ -9,12 +9,12 @@ import { BRAND, CONTACT_EMAIL, PATHS } from "@/lib/site";
 export const Route = createFileRoute("/official-access")({
   head: () =>
     pageHead({
-      title: `Official Abu Dhabi GP 2026 access | ${BRAND.legalName}`,
+      title: `Official Abu Dhabi GP 2027 access | ${BRAND.legalName}`,
       description: `${BRAND.legalName} is an F1® Paddock Club™ Authorised Distributor and Yas Marina Circuit Official On-Seller for the ${EVENT.name}. How to verify us and why unofficial tickets get refused.`,
       path: PATHS.officialAccess,
       jsonLd: [
         breadcrumbJsonLd([
-          { name: "Abu Dhabi GP 2026", path: PATHS.home },
+          { name: "Abu Dhabi GP 2027", path: PATHS.home },
           { name: "Official access", path: PATHS.officialAccess },
         ]),
       ],
@@ -26,9 +26,9 @@ function OfficialAccessPage() {
   return (
     <GuideLayout
       eyebrow="Credentials"
-      title="Official access to the Abu Dhabi Grand Prix 2026"
+      title="Official access to the Abu Dhabi Grand Prix 2027"
       lead={`${BRAND.legalName} is an F1® Paddock Club™ Authorised Distributor and a Yas Marina Circuit Official On-Seller. That is why we can sell the ten packages on this site. Yas Marina publishes the authorised partner list; ZK Sports is on it. Tickets bought outside listed channels can be refused at the gate.`}
-      crumbs={[{ label: "Abu Dhabi 2026", to: "/" }, { label: "Official access" }]}
+      crumbs={[{ label: "Abu Dhabi 2027", to: "/" }, { label: "Official access" }]}
     >
       <div className="grid gap-14 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-10">

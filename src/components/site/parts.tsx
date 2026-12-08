@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { EVENT, PACKAGES } from "@/lib/packages";
+import { EVENT, LANDING_PACKAGES } from "@/lib/packages";
 import { BRAND, CONTACT_EMAIL, PATHS } from "@/lib/site";
 import { CredentialBadges } from "@/components/site/CredentialBadges";
 
@@ -11,10 +11,9 @@ export function Logo({ className = "h-8" }: { className?: string }) {
 }
 
 const NAV_LINKS = [
-  { to: PATHS.packages, label: "Collection" },
-  { to: PATHS.compare, label: "Compare" },
-  { to: PATHS.guides, label: "Guides" },
+  { to: PATHS.packages, label: "Venues" },
   { to: PATHS.officialAccess, label: "Official access" },
+  { to: PATHS.guides, label: "Guides" },
 ] as const;
 
 export function Nav({ solid = false }: { solid?: boolean }) {
@@ -51,13 +50,13 @@ export function Nav({ solid = false }: { solid?: boolean }) {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            to={PATHS.packages}
-            className="chevron-btn shrink-0 whitespace-nowrap bg-primary px-4 py-2 pr-6 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground transition-transform hover:translate-x-0.5 md:px-5 md:py-2.5 md:pr-7 md:text-base"
+          <a
+            href="/#register"
+            className="chevron-btn shrink-0 whitespace-nowrap bg-primary px-4 py-2 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90 md:px-5 md:py-2.5 md:text-base"
           >
-            <span className="sm:hidden">Book</span>
-            <span className="hidden sm:inline">Book your seat</span>
-          </Link>
+            <span className="sm:hidden">Register</span>
+            <span className="hidden sm:inline">Register interest</span>
+          </a>
           <button
             type="button"
             className="flex h-10 w-10 items-center justify-center border border-border text-foreground lg:hidden"
@@ -184,7 +183,7 @@ export function Footer() {
         </div>
         <div className="min-w-0 space-y-2 text-sm">
           <div className="eyebrow mb-4 text-muted-foreground">Packages</div>
-          {PACKAGES.map((pkg) => (
+          {LANDING_PACKAGES.map((pkg) => (
             <Link key={pkg.slug} to="/packages/$slug" params={{ slug: pkg.slug }} className="block hover:text-primary">
               {pkg.name}
             </Link>
@@ -209,19 +208,19 @@ export function Footer() {
           <div className="font-mono text-muted-foreground">Race {EVENT.dates}</div>
           <div className="text-xs text-muted-foreground">Fanzone from {EVENT.fanOpens}</div>
           <a
-            href={`mailto:${CONTACT_EMAIL}?subject=Abu%20Dhabi%20Grand%20Prix%202026`}
+            href={`mailto:${CONTACT_EMAIL}?subject=Abu%20Dhabi%20Grand%20Prix%202027`}
             className="mt-4 block hover:text-primary"
           >
             {CONTACT_EMAIL}
           </a>
           <a href={BRAND.parentUrl} className="block hover:text-primary">zk-sports.com</a>
           <p className="text-xs text-muted-foreground">
-            Session times follow the official 2026 schedule. Programme subject to change. Live prices on each package page.
+            Session times follow the official 2027 schedule. Programme subject to change. Register interest on this site — we quote 2027 allocation in writing.
           </p>
         </div>
       </div>
       <div className="border-t border-border py-5 text-center eyebrow text-muted-foreground">
-        © 2026 {BRAND.legalName}
+        © 2027 {BRAND.legalName}
       </div>
     </footer>
   );

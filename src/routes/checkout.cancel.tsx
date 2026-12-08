@@ -12,7 +12,7 @@ export const Route = createFileRoute("/checkout/cancel")({
   head: () =>
     pageHead({
       title: `Checkout cancelled | ${BRAND.shortName}`,
-      description: "Your Abu Dhabi GP 2026 checkout was cancelled. No payment was taken.",
+      description: "Your Abu Dhabi GP 2027 checkout was cancelled. No payment was taken.",
       path: "/checkout/cancel",
       noindex: true,
     }),

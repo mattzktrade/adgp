@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { buildAvailabilityLead, catalogPackageName } from "@/lib/crm-lead";
+import {
+  buildAvailabilityLead,
+  buildInterestLead,
+  catalogPackageName,
+  INTEREST_CAMPAIGN_NAME,
+  INTEREST_EVENT_NAME,
+} from "@/lib/crm-lead";
 
 const base = {
   fullName: "Jane Smith",
@@ -68,5 +74,70 @@ describe("availability lead payload", () => {
     expect(lead.ok).toBe(true);
     if (!lead.ok) return;
     expect(lead.body.interest.package).toBe("Friday Skybridge Terrace");
+  });
+});
+
+describe("2027 interest lead payload", () => {
+  const interestBase = {
+    firstName: "Jane",
+    lastName: "Smith",
+    email: "Jane@Example.com",
+    phone: "+971500000000",
+    interests: ["skybridge-terrace", "paddock-club"],
+    guests: 6,
+    company: "Acme",
+    days: ["weekend", "sunday"],
+    notes: "Need a table together",
+    paddockVariant: "house-44",
+    marketingOptIn: false,
+    utm: { utm_source: "ig", utm_medium: "social", utm_content: "link_in_bio" },
+    landingUrl: "https://abudhabi.zk-sports.com/?utm_source=ig#register",
+    leadId: "adgp-interest-test",
+    createdAt: "2026-12-08T12:00:00.000Z",
+  };
+
+  it("omits owner, uses 2027 campaign and stores custom answers", () => {
+    const lead = buildInterestLead(interestBase);
+    expect(lead.ok).toBe(true);
+    if (!lead.ok) return;
+    expect("ownerEmail" in lead.body).toBe(false);
+    expect(lead.body.campaign).toEqual({
+      name: INTEREST_CAMPAIGN_NAME,
+      formName: "Register interest",
+    });
+    expect(lead.body.contact.fullName).toBe("Jane Smith");
+    expect(lead.body.contact.email).toBe("jane@example.com");
+    expect(lead.body.interest).toEqual({
+      package: "Skybridge Terrace, Paddock Club",
+      quantity: 6,
+      event: INTEREST_EVENT_NAME,
+    });
+    expect(lead.body.consent.marketingOptIn).toBe(false);
+    expect(lead.body.answers).toEqual(
+      expect.arrayContaining([
+        { question: "Interests", answer: "Skybridge Terrace, Paddock Club" },
+        { question: "Number of guests", answer: "6" },
+        { question: "Preferred days", answer: "Full weekend, Sunday" },
+        { question: "Company", answer: "Acme" },
+        { question: "Paddock Club type", answer: "House 44" },
+        { question: "Notes", answer: "Need a table together" },
+        { question: "utm_source", answer: "ig" },
+        { question: "utm_medium", answer: "social" },
+        { question: "utm_content", answer: "link_in_bio" },
+      ]),
+    );
+  });
+
+  it("rejects an empty interest list", () => {
+    const lead = buildInterestLead({ ...interestBase, interests: [] });
+    expect(lead.ok).toBe(false);
+  });
+
+  it("defaults guests to 1 when omitted", () => {
+    const { guests: _guests, ...withoutGuests } = interestBase;
+    const lead = buildInterestLead(withoutGuests);
+    expect(lead.ok).toBe(true);
+    if (!lead.ok) return;
+    expect(lead.body.interest.quantity).toBe(1);
   });
 });

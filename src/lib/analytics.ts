@@ -61,12 +61,19 @@ export function trackViewContent(params: {
   });
 }
 
-export function trackGenerateLead(params: { packageName: string; day: string; guests: number; currency?: string }) {
+export function trackGenerateLead(params: {
+  packageName: string;
+  day: string;
+  guests: number;
+  currency?: string;
+  interestYear?: number;
+}) {
   gtag("event", "generate_lead", {
     currency: params.currency || "AED",
     package_name: params.packageName,
     day: params.day,
     guests: params.guests,
+    ...(params.interestYear ? { interest_year: params.interestYear } : {}),
   });
   fbq("track", "Lead", {
     content_name: params.packageName,

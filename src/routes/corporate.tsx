@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { GuideLayout } from "@/components/site/PageChrome";
 import { EVENT } from "@/lib/packages";
@@ -8,12 +8,12 @@ import { BRAND, CONTACT_EMAIL, PATHS } from "@/lib/site";
 export const Route = createFileRoute("/corporate")({
   head: () =>
     pageHead({
-      title: `Corporate F1 hospitality Abu Dhabi 2026 | ${BRAND.shortName}`,
+      title: `Corporate F1 hospitality Abu Dhabi 2027 | ${BRAND.shortName}`,
       description: `Corporate groups at the ${EVENT.name}: tables, private areas, Paddock Club suites, hotels and transfers from ${BRAND.legalName}, an official Yas Marina onseller.`,
       path: PATHS.corporate,
       jsonLd: [
         breadcrumbJsonLd([
-          { name: "Abu Dhabi GP 2026", path: PATHS.home },
+          { name: "Abu Dhabi GP 2027", path: PATHS.home },
           { name: "Corporate", path: PATHS.corporate },
         ]),
       ],
@@ -25,9 +25,9 @@ function CorporatePage() {
   return (
     <GuideLayout
       eyebrow="Groups and companies"
-      title="Corporate hospitality at the Abu Dhabi GP 2026"
-      lead={`${BRAND.legalName} hosts company groups at the ${EVENT.name} — from a single table in Marsa Box to a private area on Skybridge Terrace or a Paddock Club suite. We add Yas Island hotels and airport transfers. Listed packages can be bought online; mixed or private inventory stays with a consultant.`}
-      crumbs={[{ label: "Abu Dhabi 2026", to: "/" }, { label: "Corporate" }]}
+      title="Corporate hospitality at the Abu Dhabi GP 2027"
+      lead={`${BRAND.legalName} hosts company groups at the ${EVENT.name} — from a single table in Marsa Box to a private area on Skybridge Terrace or a Paddock Club suite. We add Yas Island hotels and airport transfers. Register your interest with headcount; mixed or private inventory stays with a consultant.`}
+      crumbs={[{ label: "Abu Dhabi 2027", to: "/" }, { label: "Corporate" }]}
     >
       <div className="grid gap-14 lg:grid-cols-2">
         <section>
@@ -43,17 +43,17 @@ function CorporatePage() {
         <section>
           <h2 className="display text-4xl">How a booking works</h2>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-            Listed packages can be paid on the package page. For a private area, mixed inventory or Paddock Club variants, email {CONTACT_EMAIL} with the date and headcount — we come back with what is left and a written inclusion list.
+            Register your interest on this site, or email {CONTACT_EMAIL} with the date and headcount — we come back with what is left and a written inclusion list.
           </p>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             {BRAND.credentials} Tickets are issued digitally by the promoter closer to race week.
           </p>
-          <Link
-            to={PATHS.packages}
+          <a
+            href="/#register"
             className="chevron-btn mt-8 inline-block bg-primary px-7 py-4 pr-10 font-display text-lg font-bold uppercase tracking-wider text-primary-foreground"
           >
-            Start with a package
-          </Link>
+            Register interest
+          </a>
         </section>
       </div>
     </GuideLayout>

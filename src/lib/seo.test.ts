@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { presentmentOverlay } from "@/lib/crm-catalog";
-import { usdToAed } from "@/lib/money";
 import { PACKAGES } from "@/lib/packages";
 import { BRAND, CONTACT_EMAIL, CONTACT_WHATSAPP_HREF, CONTACT_WHATSAPP_LABEL, SITE_URL, absoluteUrl, packagePath } from "@/lib/site";
 import { buildSitemapXml, inlineJson, pageHead, plainMeta, productJsonLd, sitemapEntries } from "@/lib/seo";
@@ -30,15 +28,15 @@ describe("SEO helpers", () => {
       "hospitality and official tickets | ZK Sports and Entertainment",
     );
     const head = pageHead({
-      title: "Abu Dhabi Grand Prix 2026 hospitality & official tickets | ZK Sports & Entertainment",
+      title: "Abu Dhabi Grand Prix 2027 hospitality & official tickets | ZK Sports & Entertainment",
       description: "Tickets from ZK Sports & Entertainment",
       path: "/",
     });
     const title = head.meta.find((tag) => "title" in tag && !("name" in tag) && !("property" in tag));
-    expect(title).toMatchObject({ title: "Abu Dhabi Grand Prix 2026 hospitality and official tickets | ZK Sports and Entertainment" });
+    expect(title).toMatchObject({ title: "Abu Dhabi Grand Prix 2027 hospitality and official tickets | ZK Sports and Entertainment" });
     expect(head.meta).toContainEqual({
       property: "og:title",
-      content: "Abu Dhabi Grand Prix 2026 hospitality and official tickets | ZK Sports and Entertainment",
+      content: "Abu Dhabi Grand Prix 2027 hospitality and official tickets | ZK Sports and Entertainment",
     });
     expect(head.meta).toContainEqual({
       property: "og:site_name",
@@ -67,38 +65,17 @@ describe("SEO helpers", () => {
     expect(CONTACT_WHATSAPP_HREF).toBe("https://wa.me/971556089074");
   });
 
-  it("puts a live overlay price on product JSON-LD and keeps Paddock off the cart", () => {
+  it("marks 2027 products as pre-order interest rather than a live cart", () => {
     const skybridge = PACKAGES.find((pkg) => pkg.slug === "skybridge-terrace");
     const paddock = PACKAGES.find((pkg) => pkg.slug === "paddock-club");
     expect(skybridge && paddock).toBeTruthy();
-    const priced = productJsonLd(
-      skybridge!,
-      presentmentOverlay({
-        slug: "skybridge-terrace",
-        fromPrice: 495,
-        currency: "USD",
-        anyBuyable: true,
-        days: [
-          {
-            day: "Friday",
-            packageId: "abudhabi-skybridge-terrace-friday-2026",
-            name: "Friday Skybridge",
-            currency: "USD",
-            unitPrice: 495,
-            sourceUnitPrice: 495,
-            sourceCurrency: "USD",
-            sellable: 8,
-            buyable: true,
-            reason: null,
-          },
-        ],
-      }),
-    );
-    expect(priced.offers.price).toBe(usdToAed(495));
+    const priced = productJsonLd(skybridge!);
+    expect(priced.offers).not.toHaveProperty("price");
     expect(priced.offers.priceCurrency).toBe("AED");
-    expect(priced.offers.availability).toBe("https://schema.org/InStock");
+    expect(priced.offers.availability).toBe("https://schema.org/PreOrder");
+    expect(String(priced.offers.url)).toContain("interest=skybridge-terrace");
     const contact = productJsonLd(paddock!);
-    expect(contact.offers.price).toBeUndefined();
-    expect(String(contact.offers.description)).toMatch(/Contact us/i);
+    expect(contact.offers).not.toHaveProperty("price");
+    expect(String(contact.offers.description)).toMatch(/Register interest/i);
   });
 });

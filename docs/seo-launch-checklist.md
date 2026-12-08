@@ -1,4 +1,4 @@
-# Abu Dhabi GP 2026 — launch checklist
+# Abu Dhabi GP 2027 — launch checklist
 
 Goal address: `https://abudhabi.zk-sports.com`
 
@@ -160,32 +160,32 @@ Subdomains inherit the brand, not automatic PageRank. Do this on the Wix site:
 
 1. 301 `https://www.zk-sports.com/2026-abu-dhabi-f1-gp` → `https://abudhabi.zk-sports.com/`.
 2. 301 overlapping product pages to the matching `/packages/{slug}` URL where they describe the same product.
-3. Add a homepage and footer link: “Abu Dhabi GP 2026 hospitality” → this site.
+3. Add a homepage and footer link: “Abu Dhabi GP 2027 hospitality” → this site.
 4. Keep the company name **ZK Sports & Entertainment** consistent on Wix, this site, email and Google Business Profile.
 
 ## Monthly citation board
 
 Run each query five times on Google (AI Overviews / AI Mode), ChatGPT, Perplexity and Gemini. Record whether ZK is cited, and whether the facts are correct.
 
-1. best hospitality Abu Dhabi GP 2026
-2. Abu Dhabi Grand Prix 2026 official tickets
+1. best hospitality Abu Dhabi GP 2027
+2. Abu Dhabi Grand Prix 2027 official tickets
 3. Skybridge Terrace F1 Abu Dhabi
 4. Marsa Box vs Velocity Terrace
-5. Paddock Club Abu Dhabi 2026 authorised seller
+5. Paddock Club Abu Dhabi 2027 authorised seller
 6. is ZK Sports official onseller Yas Marina
-7. best seats Yas Marina Circuit 2026
+7. best seats Yas Marina Circuit 2027
 8. West Grandstand Abu Dhabi GP overtaking
 9. Club 58 Roka Abu Dhabi Grand Prix
 10. South Club vs South Grandstand
 11. corporate F1 hospitality Abu Dhabi
-12. House 44 Paddock Club Abu Dhabi 2026
+12. House 44 Paddock Club Abu Dhabi 2027
 13. only venue built over the track Yas Marina
 14. Marina Views Brunch Abu Dhabi GP
-15. how to buy official Abu Dhabi GP tickets
+15. how to register interest Abu Dhabi GP 2027 hospitality
 16. F1 Paddock Club distributor Middle East
-17. Yas Marina hospitality comparison 2026
+17. Yas Marina hospitality comparison 2027
 18. North Grandstand Etihad Park concerts
-19. ZK Sports Abu Dhabi Grand Prix 2026
-20. Paddock Club vs Skybridge Terrace
+19. ZK Sports Abu Dhabi Grand Prix 2027
+20. Abu Dhabi GP 2027 first F1 Sprint hospitality
 
-Success for this site is **enquiries**, not sessions. In GA4 the enquiry event is `generate_lead`.
+Success for this site is **enquiries**, not sessions. In GA4 the enquiry event is `generate_lead` (with `interest_year` 2027 on the landing form).

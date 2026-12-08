@@ -31,4 +31,7 @@ Allow: /
 User-agent: *
 Allow: /
 
+# Short facts for AI crawlers
+# https://abudhabi.zk-sports.com/llms.txt
+
 Sitemap: https://abudhabi.zk-sports.com/sitemap.xml

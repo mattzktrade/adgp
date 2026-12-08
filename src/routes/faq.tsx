@@ -9,14 +9,14 @@ import { BRAND, PATHS } from "@/lib/site";
 export const Route = createFileRoute("/faq")({
   head: () =>
     pageHead({
-      title: `Abu Dhabi GP 2026 FAQ | ${BRAND.shortName}`,
+      title: `Abu Dhabi GP 2027 FAQ | ${BRAND.shortName}`,
       description:
-        "Official tickets, groups, hotels, dress code, Thursday vs race weekend, and how ZK Sports fulfils Abu Dhabi Grand Prix 2026 bookings. Live prices where we sell online.",
+        "Official tickets, groups, hotels, dress code, Thursday vs race weekend, and how ZK Sports fulfils Abu Dhabi Grand Prix 2027 interest registrations.",
       path: PATHS.faq,
       jsonLd: [
         faqJsonLd(SHARED_FAQS),
         breadcrumbJsonLd([
-          { name: "Abu Dhabi GP 2026", path: PATHS.home },
+          { name: "Abu Dhabi GP 2027", path: PATHS.home },
           { name: "FAQ", path: PATHS.faq },
         ]),
         ...FAQ_CLIPS.map((clip) =>
@@ -35,9 +35,9 @@ function FaqPage() {
   return (
     <GuideLayout
       eyebrow="Questions answered"
-      title="Abu Dhabi GP 2026 FAQ"
+      title="Abu Dhabi GP 2027 FAQ"
       lead={`${BRAND.legalName} sells official ${BRAND.collection} tickets and hospitality for the season finale at Yas Marina. These answers cover buying, tickets, groups and the weekend. Each package page has questions that apply only to that venue.`}
-      crumbs={[{ label: "Abu Dhabi 2026", to: "/" }, { label: "FAQ" }]}
+      crumbs={[{ label: "Abu Dhabi 2027", to: "/" }, { label: "FAQ" }]}
     >
       <div className="grid gap-14 lg:grid-cols-[1fr_1.3fr]">
         <p className="text-muted-foreground">

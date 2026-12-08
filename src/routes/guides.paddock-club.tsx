@@ -17,7 +17,7 @@ export const Route = createFileRoute("/guides/paddock-club")({
       imageAlt: guide.imageAlt,
       jsonLd: [
         breadcrumbJsonLd([
-          { name: "Abu Dhabi GP 2026", path: PATHS.home },
+          { name: "Abu Dhabi GP 2027", path: PATHS.home },
           { name: "Guides", path: PATHS.guides },
           { name: "Paddock Club", path: guide.path },
         ]),

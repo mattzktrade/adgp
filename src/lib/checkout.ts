@@ -108,7 +108,7 @@ async function createStripeSession(input: {
             percent: input.promoPercent,
           }),
           product_data: {
-            name: `${input.hold.packageName} — Abu Dhabi GP 2026`,
+            name: `${input.hold.packageName} — Abu Dhabi GP 2027`,
             description: [input.day, promoNote].filter(Boolean).join(" · "),
           },
         },

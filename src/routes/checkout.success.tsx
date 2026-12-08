@@ -16,7 +16,7 @@ export const Route = createFileRoute("/checkout/success")({
   head: () =>
     pageHead({
       title: `Order confirmed | ${BRAND.shortName}`,
-      description: "Your Abu Dhabi GP 2026 booking is confirmed.",
+      description: "Your Abu Dhabi GP 2027 booking is confirmed.",
       path: "/checkout/success",
       noindex: true,
     }),

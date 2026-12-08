@@ -12,10 +12,12 @@ const TURNS: [string, number, number][] = [
 export function CircuitMap({
   active,
   onSelect,
+  packages = PACKAGES,
   className = "",
 }: {
   active?: string;
   onSelect?: (p: Pkg) => void;
+  packages?: Pkg[];
   className?: string;
 }) {
   return (
@@ -90,7 +92,7 @@ export function CircuitMap({
           </text>
         </g>
       ))}
-      {PACKAGES.map((p) => {
+      {packages.map((p) => {
         const on = active === p.id;
         return (
           <g
