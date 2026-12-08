@@ -267,7 +267,7 @@ function TickerTrack({ hidden = false }: { hidden?: boolean }) {
 
 function Ticker() {
   return (
-    <div className="relative hidden overflow-hidden border-y border-border bg-primary py-3 text-primary-foreground md:block">
+    <div className="relative hidden overflow-hidden border-y border-border bg-primary py-3 text-primary-foreground md:block lg:hidden">
       <div className="flex w-max animate-marquee whitespace-nowrap [animation-duration:56s]">
         <TickerTrack />
         <TickerTrack hidden />
@@ -289,6 +289,7 @@ function StoryStrip() {
     let pausedUntil = 0;
     let visible = false;
     let resetTimer = 0;
+    const desktop = window.matchMedia("(min-width: 1024px)");
 
     const gap = () => {
       const styles = getComputedStyle(root);
@@ -304,7 +305,7 @@ function StoryStrip() {
     };
 
     const advance = () => {
-      if (document.hidden || Date.now() < pausedUntil || !visible || !overflowing()) return;
+      if (desktop.matches || document.hidden || Date.now() < pausedUntil || !visible || !overflowing()) return;
       const step = stepWidth();
       if (!step) return;
       index += 1;
@@ -316,6 +317,11 @@ function StoryStrip() {
           root.scrollTo({ left: 0, behavior: "auto" });
         }, 900);
       }
+    };
+    const pinDesktop = () => {
+      if (!desktop.matches) return;
+      index = 0;
+      root.scrollTo({ left: 0, behavior: "auto" });
     };
 
     const io = new IntersectionObserver(
@@ -329,6 +335,8 @@ function StoryStrip() {
     const onInteract = () => pause();
     root.addEventListener("pointerdown", onInteract);
     root.addEventListener("wheel", onInteract, { passive: true });
+    desktop.addEventListener("change", pinDesktop);
+    pinDesktop();
 
     const timer = window.setInterval(advance, 3000);
     return () => {
@@ -337,6 +345,7 @@ function StoryStrip() {
       io.disconnect();
       root.removeEventListener("pointerdown", onInteract);
       root.removeEventListener("wheel", onInteract);
+      desktop.removeEventListener("change", pinDesktop);
     };
   }, []);
 
@@ -351,7 +360,7 @@ function StoryStrip() {
             <article
               key={`${copy}-${beat.title}`}
               aria-hidden={copy === 1 || undefined}
-              className="relative w-[78vw] shrink-0 snap-start overflow-hidden border border-border sm:w-[46vw] lg:w-[18.5rem]"
+              className={`relative w-[78vw] shrink-0 snap-start overflow-hidden border border-border sm:w-[46vw] lg:w-[18.5rem] ${copy === 1 ? "lg:hidden" : ""}`}
             >
               <div className="relative aspect-[5/6]">
                 <img src={beat.image} alt="" className="h-full w-full object-cover" />
