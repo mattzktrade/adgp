@@ -15,6 +15,29 @@ export const SATURDAY_ONLY_LIST_AED = 3500;
 export const SATURDAY_ONLY_LIST_USD = 953;
 export const SATURDAY_ONLY_PRICE_SLUGS = ["skybridge-terrace", "marsa-box"] as const;
 
+/**
+ * Public AED list for selected days, with the USD catalog amount that presents
+ * as that figure after the peg and 25-dirham rounding. Checkout holds send the
+ * USD amount so Stripe charges the same AED as the package pages.
+ */
+export const WEBSITE_LIST_PRICES = [
+  {
+    slug: "skybridge-terrace",
+    day: "Saturday",
+    aed: SATURDAY_ONLY_LIST_AED,
+    usd: SATURDAY_ONLY_LIST_USD,
+  },
+  { slug: "marsa-box", day: "Saturday", aed: SATURDAY_ONLY_LIST_AED, usd: SATURDAY_ONLY_LIST_USD },
+  { slug: "skybridge-terrace", day: "3-day weekend", aed: 11000, usd: 2995 },
+  { slug: "skybridge-terrace", day: "Sunday", aed: 7325, usd: 1994 },
+  { slug: "club-58", day: "3-day weekend", aed: 9175, usd: 2498 },
+  { slug: "marina-views-brunch", day: "3-day weekend", aed: 5500, usd: 1497 },
+] as const;
+
+export function websiteListUsd(slug: string, day: string): number | undefined {
+  return WEBSITE_LIST_PRICES.find((row) => row.slug === slug && row.day === day)?.usd;
+}
+
 export function isSaturdayOnlyWebsitePrice(slug: string, day: string): boolean {
   return day === "Saturday" && (SATURDAY_ONLY_PRICE_SLUGS as readonly string[]).includes(slug);
 }
@@ -67,5 +90,7 @@ export function stripeAedUnitAmount(
   usdPaid: number,
   options?: { listUsd?: number; percent?: number | null },
 ): number {
-  return Math.round(presentmentPaidAed(options?.listUsd ?? usdPaid, usdPaid, options?.percent) * 100);
+  return Math.round(
+    presentmentPaidAed(options?.listUsd ?? usdPaid, usdPaid, options?.percent) * 100,
+  );
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { overlayForSlug, availabilityLabel, formatMoney, formatPresentment, formatPresentmentPaid, presentmentOverlay } from "@/lib/crm-catalog";
+import {
+  overlayForSlug,
+  availabilityLabel,
+  formatMoney,
+  formatPresentment,
+  formatPresentmentPaid,
+  presentmentOverlay,
+} from "@/lib/crm-catalog";
 import type { CrmCatalogItem } from "@/lib/crm-client";
 import {
   AED_PER_USD,
@@ -11,6 +18,8 @@ import {
   stripeAedUnitAmount,
   toPresentment,
   usdToAed,
+  websiteListUsd,
+  WEBSITE_LIST_PRICES,
 } from "@/lib/money";
 
 const skybridgeFriday: CrmCatalogItem = {
@@ -27,15 +36,21 @@ const skybridgeFriday: CrmCatalogItem = {
 
 describe("catalog overlay", () => {
   it("uses the 3-day weekend as the from-price when that day is buyable", () => {
+    const velocityFriday: CrmCatalogItem = {
+      ...skybridgeFriday,
+      slug: "velocity-terrace",
+      packageId: "abudhabi-2026-friday-velocity-terrace",
+      name: "Friday Velocity Terrace",
+    };
     const overlay = overlayForSlug(
       [
-        skybridgeFriday,
-        { ...skybridgeFriday, day: "3-day weekend", unitPrice: 5500, packageId: "weekend" },
-        { ...skybridgeFriday, day: "Sunday", unitPrice: 3500, packageId: "sun" },
+        velocityFriday,
+        { ...velocityFriday, day: "3-day weekend", unitPrice: 2250, packageId: "weekend" },
+        { ...velocityFriday, day: "Sunday", unitPrice: 1500, packageId: "sun" },
       ],
-      "skybridge-terrace",
+      "velocity-terrace",
     );
-    expect(overlay.fromPrice).toBe(5500);
+    expect(overlay.fromPrice).toBe(2250);
     expect(overlay.anyBuyable).toBe(true);
     expect(overlay.days).toHaveLength(3);
   });
@@ -71,13 +86,13 @@ describe("catalog overlay", () => {
       overlayForSlug(
         [
           skybridgeFriday,
-          { ...skybridgeFriday, day: "3-day weekend", unitPrice: 5500, packageId: "weekend" },
+          { ...skybridgeFriday, day: "3-day weekend", unitPrice: 3000, packageId: "weekend" },
         ],
         "skybridge-terrace",
       ),
     );
     expect(overlay.currency).toBe("AED");
-    expect(overlay.fromPrice).toBe(usdToAed(5500));
+    expect(overlay.fromPrice).toBe(11000);
     expect(overlay.days.find((day) => day.day === "Friday")?.sourceUnitPrice).toBe(495);
     expect(overlay.days.find((day) => day.day === "Friday")?.sourceCurrency).toBe("USD");
     expect(overlay.days.find((day) => day.day === "Friday")?.unitPrice).toBe(usdToAed(495));
@@ -113,6 +128,114 @@ describe("catalog overlay", () => {
     expect(marsa.days[0]?.sourceUnitPrice).toBe(SATURDAY_ONLY_LIST_USD);
     expect(skybridge.days[0]?.unitPrice).toBe(SATURDAY_ONLY_LIST_AED);
     expect(marsa.days[0]?.unitPrice).toBe(SATURDAY_ONLY_LIST_AED);
+  });
+
+  it("sets Skybridge 3-day, Skybridge Sunday, Club 58 and Marina Views to the public AED list", () => {
+    for (const row of WEBSITE_LIST_PRICES) {
+      expect(websiteListUsd(row.slug, row.day)).toBe(row.usd);
+      expect(usdToAed(row.usd)).toBe(row.aed);
+      expect(stripeAedUnitAmount(row.usd)).toBe(row.aed * 100);
+    }
+    expect(websiteListUsd("skybridge-terrace", "Friday")).toBeUndefined();
+    expect(websiteListUsd("velocity-terrace", "3-day weekend")).toBeUndefined();
+    expect(websiteListUsd("marsa-box", "Sunday")).toBeUndefined();
+
+    const skybridge = presentmentOverlay(
+      overlayForSlug(
+        [
+          skybridgeFriday,
+          {
+            ...skybridgeFriday,
+            day: "3-day weekend",
+            packageId: "abudhabi-skybridge-terrace-3days-2026",
+            name: "3 Day Skybridge Terrace",
+            unitPrice: 3000,
+          },
+          {
+            ...skybridgeFriday,
+            day: "Sunday",
+            packageId: "abudhabi-skybridge-terrace-sunday-2026",
+            name: "Sunday Skybridge Terrace",
+            unitPrice: 1995,
+          },
+          {
+            ...skybridgeFriday,
+            day: "Saturday",
+            packageId: "abudhabi-skybridge-terrace-saturday-2026",
+            name: "Saturday Skybridge Terrace",
+            unitPrice: 950,
+          },
+        ],
+        "skybridge-terrace",
+      ),
+    );
+    expect(skybridge.fromPrice).toBe(11000);
+    expect(skybridge.days.find((day) => day.day === "3-day weekend")).toMatchObject({
+      sourceUnitPrice: 2995,
+      unitPrice: 11000,
+    });
+    expect(skybridge.days.find((day) => day.day === "Sunday")).toMatchObject({
+      sourceUnitPrice: 1994,
+      unitPrice: 7325,
+    });
+    expect(skybridge.days.find((day) => day.day === "Friday")?.unitPrice).toBe(usdToAed(495));
+    expect(skybridge.days.find((day) => day.day === "Saturday")?.unitPrice).toBe(
+      SATURDAY_ONLY_LIST_AED,
+    );
+
+    const club58 = presentmentOverlay(
+      overlayForSlug(
+        [
+          {
+            ...skybridgeFriday,
+            slug: "club-58",
+            day: "3-day weekend",
+            packageId: "abudhabi-club-58-2026",
+            name: "3 Day Club 58",
+            unitPrice: 2500,
+          },
+        ],
+        "club-58",
+      ),
+    );
+    expect(club58.fromPrice).toBe(9175);
+    expect(club58.days[0]).toMatchObject({ sourceUnitPrice: 2498, unitPrice: 9175 });
+
+    const marina = presentmentOverlay(
+      overlayForSlug(
+        [
+          {
+            ...skybridgeFriday,
+            slug: "marina-views-brunch",
+            day: "3-day weekend",
+            packageId: "abudhabi-marina-views-brunch-2026",
+            name: "3 Day Marina Views Brunch",
+            unitPrice: 1500,
+          },
+        ],
+        "marina-views-brunch",
+      ),
+    );
+    expect(marina.fromPrice).toBe(5500);
+    expect(marina.days[0]).toMatchObject({ sourceUnitPrice: 1497, unitPrice: 5500 });
+
+    const velocity = presentmentOverlay(
+      overlayForSlug(
+        [
+          {
+            ...skybridgeFriday,
+            slug: "velocity-terrace",
+            day: "3-day weekend",
+            packageId: "abudhabi-2026-3-days-velocity-terrace",
+            name: "3 Day Velocity Terrace",
+            unitPrice: 2250,
+          },
+        ],
+        "velocity-terrace",
+      ),
+    );
+    expect(velocity.fromPrice).toBe(usdToAed(2250));
+    expect(velocity.days[0]?.sourceUnitPrice).toBe(2250);
   });
 
   it("does not invent a from-price when every day is contact-only", () => {
