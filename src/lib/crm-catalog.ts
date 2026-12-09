@@ -1,5 +1,12 @@
 import { crmAdgpFetch, isCrmCatalogConfigured, type CrmCatalogItem } from "@/lib/crm-client";
-import { PRESENTMENT_CURRENCY, presentmentPaidAed, roundMoney, toPresentment } from "@/lib/money";
+import {
+  isSaturdayOnlyWebsitePrice,
+  PRESENTMENT_CURRENCY,
+  presentmentPaidAed,
+  roundMoney,
+  SATURDAY_ONLY_LIST_USD,
+  toPresentment,
+} from "@/lib/money";
 import { dayOptionsFor } from "@/lib/packages";
 
 export type DayAvailability = {
@@ -122,13 +129,14 @@ export function overlayForSlug(items: CrmCatalogItem[], slug: string): PackageOv
     .filter((item): item is CrmCatalogItem => Boolean(item))
     .map((item) => {
       const sourceCurrency = (item.currency || "USD").trim().toUpperCase() || "USD";
+      const unitPrice = isSaturdayOnlyWebsitePrice(slug, item.day) ? SATURDAY_ONLY_LIST_USD : item.unitPrice;
       return {
         day: item.day,
         packageId: item.packageId,
         name: item.name,
         currency: sourceCurrency,
-        unitPrice: item.unitPrice,
-        sourceUnitPrice: item.unitPrice,
+        unitPrice,
+        sourceUnitPrice: unitPrice,
         sourceCurrency,
         sellable: item.sellable,
         buyable: item.buyable,

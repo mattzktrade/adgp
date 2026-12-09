@@ -13,6 +13,7 @@ describe("checkout promo wiring", () => {
     expect(checkout).toContain("paidUnitPrice");
     expect(checkout).toContain("applyPromoCode");
     expect(checkout).toContain("unitPrice: quote.unitPrice");
+    expect(checkout).toContain("quote.unitPrice > 0 ? { unitPrice: quote.unitPrice }");
     expect(checkout).toContain('currency: "aed"');
     expect(checkout).toContain("stripeAedUnitAmount");
     expect(checkout).toContain("promoPercent");
