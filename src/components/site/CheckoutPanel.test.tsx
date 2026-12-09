@@ -122,7 +122,9 @@ describe("CheckoutPanel promo codes", () => {
 
   it("applies MBDXBFRI from the URL on Friday Brunch without clicking Apply", () => {
     const pkg = getPackage("skybridge-terrace")!;
-    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled initialPromoCode="MBDXBFRI" />);
+    render(
+      <CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled initialPromoCode="MBDXBFRI" />,
+    );
     expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveClass("border-primary");
     expect(screen.getByText(/Friday Brunch Skybridge Terrace at AED/)).toBeInTheDocument();
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
@@ -132,7 +134,9 @@ describe("CheckoutPanel promo codes", () => {
 
   it("applies BMFRI from the URL on Friday Brunch Marsa Box", () => {
     const pkg = getPackage("marsa-box")!;
-    render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled initialPromoCode="BMFRI" />);
+    render(
+      <CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled initialPromoCode="BMFRI" />,
+    );
     expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveClass("border-primary");
     expect(screen.getByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
@@ -143,7 +147,9 @@ describe("CheckoutPanel promo codes", () => {
     const pkg = getPackage("marsa-box")!;
     render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled />);
     fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
-    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "ZKADFRI" } });
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "ZKADFRI" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
     expect(screen.getByText("ZKADFRI")).toBeInTheDocument();
@@ -151,7 +157,9 @@ describe("CheckoutPanel promo codes", () => {
     expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
     expect(screen.getByText(/Per guest · Friday Brunch · ZKADFRI/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "ZKADFRI BM15" } });
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "ZKADFRI BM15" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("That code isn't recognised.")).toBeInTheDocument();
   });
@@ -160,7 +168,9 @@ describe("CheckoutPanel promo codes", () => {
     const pkg = getPackage("skybridge-terrace")!;
     render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
     fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
-    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "zkadfri" } });
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "zkadfri" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText(/Friday Brunch Skybridge Terrace at AED/)).toBeInTheDocument();
     expect(screen.getByText("ZKADFRI")).toBeInTheDocument();
@@ -176,7 +186,9 @@ describe("CheckoutPanel promo codes", () => {
 
   it("applies ZKADFRI from the URL on Friday Brunch Marsa Box", () => {
     const pkg = getPackage("marsa-box")!;
-    render(<CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled initialPromoCode="ZKADFRI" />);
+    render(
+      <CheckoutPanel pkg={pkg} overlay={marsaOverlay} checkoutEnabled initialPromoCode="ZKADFRI" />,
+    );
     expect(screen.getByRole("button", { name: /Friday Brunch/i })).toHaveClass("border-primary");
     expect(screen.getByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
@@ -214,7 +226,9 @@ describe("CheckoutPanel promo codes", () => {
     fireEvent.click(screen.getByRole("button", { name: /Saturday/i }));
     expect(screen.getAllByText(/3,500/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
-    fireEvent.change(screen.getByPlaceholderText("Discount code"), { target: { value: "ZKADFRI" } });
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "ZKADFRI" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText(/Friday Brunch Marsa Box at AED/)).toBeInTheDocument();
     expect(screen.getAllByText(/650/).length).toBeGreaterThan(0);
@@ -225,5 +239,97 @@ describe("CheckoutPanel promo codes", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/3,500/).length).toBeGreaterThan(0);
+  });
+
+  it("applies F1JEM10 as 10% off Skybridge and hides a second code", async () => {
+    const pkg = getPackage("skybridge-terrace")!;
+    render(<CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled />);
+    fireEvent.click(screen.getByRole("button", { name: /3-day weekend/i }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "f1jem10" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("10% off")).toBeInTheDocument();
+    expect(screen.getByText("F1JEM10")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    expect(screen.getByText(/Per guest · 3-day weekend · F1JEM10/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "F1JEM10 MBDXB15" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("That code isn't recognised.")).toBeInTheDocument();
+  });
+
+  it("applies F1JEM10 on Club 58 and keeps it off Paddock Club", async () => {
+    const pkg = getPackage("club-58")!;
+    const clubOverlay: PackageOverlay = {
+      slug: "club-58",
+      currency: "USD",
+      fromPrice: 2498,
+      anyBuyable: true,
+      days: [
+        {
+          day: "3-day weekend",
+          packageId: "abudhabi-club-58-2026",
+          name: "3 Day Club 58",
+          currency: "USD",
+          unitPrice: 2498,
+          sourceUnitPrice: 2498,
+          sourceCurrency: "USD",
+          sellable: 12,
+          buyable: true,
+          reason: null,
+        },
+      ],
+    };
+    render(<CheckoutPanel pkg={pkg} overlay={clubOverlay} checkoutEnabled />);
+    fireEvent.change(screen.getByPlaceholderText("Discount code"), {
+      target: { value: "F1JEM10" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("10% off")).toBeInTheDocument();
+    expect(screen.getAllByText(/8,257\.50/).length).toBeGreaterThan(0);
+  });
+
+  it("does not show a discount field on Paddock Club", () => {
+    const paddock = getPackage("paddock-club")!;
+    const paddockOverlay: PackageOverlay = {
+      slug: "paddock-club",
+      currency: "USD",
+      fromPrice: 9750,
+      anyBuyable: false,
+      days: [
+        {
+          day: "3-day weekend",
+          packageId: "paddock",
+          name: "3 Day Paddock Club",
+          currency: "USD",
+          unitPrice: 9750,
+          sourceUnitPrice: 9750,
+          sourceCurrency: "USD",
+          sellable: 0,
+          buyable: false,
+          reason: "contact",
+        },
+      ],
+    };
+    render(<CheckoutPanel pkg={paddock} overlay={paddockOverlay} checkoutEnabled />);
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+  });
+
+  it("applies F1JEM10 from the URL on the default day without stacking a Friday code", () => {
+    const pkg = getPackage("skybridge-terrace")!;
+    render(
+      <CheckoutPanel pkg={pkg} overlay={overlay} checkoutEnabled initialPromoCode="F1JEM10" />,
+    );
+    expect(screen.getByRole("button", { name: /3-day weekend/i })).toHaveClass("border-primary");
+    expect(screen.getByText("10% off")).toBeInTheDocument();
+    expect(screen.getByText("F1JEM10")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Discount code")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Friday Brunch/i }));
+    expect(screen.getByText("F1JEM10")).toBeInTheDocument();
+    expect(screen.getByText("10% off")).toBeInTheDocument();
+    expect(screen.queryByText(/Friday Brunch Skybridge Terrace at AED/)).not.toBeInTheDocument();
   });
 });
